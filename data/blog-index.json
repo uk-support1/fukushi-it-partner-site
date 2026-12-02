@@ -1,6 +1,18 @@
 [
   {
     "type": "column",
+    "category_label": "IT活用",
+    "title": "WordPressのサイトヘルスで「致命的な問題」が出たときに：福祉事業所のホームページ保守管理と確認のポイント",
+    "date": "2026-12-03",
+    "image": "assets/images/blog-library/hero-video/s4LESZn-Bnk.jpg",
+    "image_alt": "",
+    "object_position": "50% 50%",
+    "description": "WordPressのサイトヘルスで「致命的な問題」と表示されたとき、パニックにならずに意味を正しく理解し、Web担当者へスムーズに相談するための保守管理のポイントを福祉事業所の現場目線で分かりやすく解説します。",
+    "excerpt": "WordPressのサイトヘルスで「致命的な問題」と表示されたとき、パニックにならずに意味を正しく理解し、Web担当者へスムーズに相談するための保守管理のポイン…",
+    "slug": "article-2026-12-03-d120e5a0f1a2"
+  },
+  {
+    "type": "column",
     "category_label": "ホームページ改善",
     "title": "サービス管理責任者の1日に学ぶ、福祉事業所のホームページで伝える「日々の支援とスタッフの姿」",
     "date": "2026-12-02",
