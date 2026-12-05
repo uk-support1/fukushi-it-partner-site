@@ -119,13 +119,13 @@
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       dragging = true; moved = 0; anim = null;
       startX = e.clientX; startPos = pos;
-      marquee.classList.add("is-dragging");
     });
     window.addEventListener("pointermove", function (e) {
       if (!dragging) return;
       var dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
-      if (moved > 4) e.preventDefault();
+      // 少し動かしてから「ドラッグ中」にする（押しただけならカードのリンクが開く）
+      if (moved > 4) { e.preventDefault(); marquee.classList.add("is-dragging"); }
       pos = startPos - dx;
       apply();
     });
