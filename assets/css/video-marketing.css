@@ -44,7 +44,7 @@
 .vm-sample { margin-top: 18px; padding: 16px 18px; background: var(--cream-100); border-radius: var(--radius-sm); }
 .vm-sample-label { font-size: 0.8rem; font-weight: 700; color: var(--green-700); }
 .vm-sample-name { font-weight: 700; color: var(--green-900); margin: 2px 0 8px; }
-.vm-sample-embed:empty { display: none; }
+
 .vm-sample-embed { margin: 10px 0; }
 .vm-sample-embed iframe { width: 100%; aspect-ratio: 9 / 16; max-width: 320px; border: 0; border-radius: 14px; display: block; }
 .vm-link { font-weight: 700; color: var(--green-700); text-decoration: underline; text-underline-offset: 3px; }
@@ -120,3 +120,6 @@
   .vm-hero-title { font-size: 1.7rem; }
   .vm-phone { width: 44%; }
 }
+.vm-sample-blank { width: 100%; max-width: 220px; aspect-ratio: 9 / 16; border: 2px dashed var(--green-500); border-radius: 14px; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--green-700); font-weight: 700; text-align: center; }
+.vm-sample-blank small { font-weight: 500; color: var(--text-600); font-size: 0.8rem; }
+@media (max-width: 560px) { .vm-sample-blank { margin: 0 auto; max-width: 200px; } }
