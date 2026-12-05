@@ -123,3 +123,15 @@
 .vm-sample-blank { width: 100%; max-width: 220px; aspect-ratio: 9 / 16; border: 2px dashed var(--green-500); border-radius: 14px; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--green-700); font-weight: 700; text-align: center; }
 .vm-sample-blank small { font-weight: 500; color: var(--text-600); font-size: 0.8rem; }
 @media (max-width: 560px) { .vm-sample-blank { margin: 0 auto; max-width: 200px; } }
+/* 実際の動画のサムネイル（YouTubeのショート。横長のサムネイルの中央を縦長に切り出す） */
+.vm-video { position: relative; display: block; text-decoration: none; }
+.vm-video img { object-fit: cover; object-position: center; background: #000; }
+.vm-play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255, 0, 0, 0.9); box-shadow: 0 4px 14px rgba(0,0,0,0.3); transition: transform var(--transition); }
+.vm-play::after { content: ""; position: absolute; left: 22px; top: 17px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #fff; }
+.vm-video:hover .vm-play, .vm-video:focus-visible .vm-play { transform: scale(1.08); }
+.vm-type .vm-play { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.vm-type .vm-play::after { left: 17px; top: 13px; border-width: 9px 0 9px 15px; }
+.vm-sample-video { font-size: 0.9rem; color: var(--text-900); margin-bottom: 6px; }
+/* 再生ボタンは、サムネイルの文字にかからないよう右下に置く */
+.vm-play, .vm-type .vm-play { left: auto; top: auto; right: 10px; bottom: 10px; margin: 0; width: 40px; height: 40px; }
+.vm-play::after, .vm-type .vm-play::after { left: 15px; top: 12px; border-width: 8px 0 8px 13px; }
