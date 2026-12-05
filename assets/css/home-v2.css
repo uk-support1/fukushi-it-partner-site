@@ -443,7 +443,6 @@ a:hover > * > .h2-arrow-link {
 }
 .h2-marquee[data-marquee]::-webkit-scrollbar { display: none; }
 .h2-marquee.is-dragging { cursor: grabbing; user-select: none; }
-.h2-marquee.is-dragging a { pointer-events: none; }
 .h2-slide-nav {
   display: flex;
   align-items: center;
@@ -1321,4 +1320,38 @@ a:hover > * > .h2-arrow-link {
   .h2-marquee--works .h2-feats { gap: 3px; margin-top: 6px; }
   .h2-marquee--works .h2-feats li { font-size: 0.64rem; line-height: 1.5; padding: 3px 6px 3px 18px; border-radius: 6px; }
   .h2-marquee--works .h2-feats li::before { left: 7px; width: 4px; height: 7px; }
+}
+
+/* 制作実績カード：リンクのあるカードは、画像だけでなくカード全体を押すとサイトが開く */
+.h2-marquee--works .h2-wcard { position: relative; }
+.h2-marquee--works a.h2-wcard-shot { position: static; }
+.h2-marquee--works a.h2-wcard-shot::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.h2-marquee--works a.h2-wcard-shot:focus-visible { outline: none; }
+.h2-marquee--works a.h2-wcard-shot:focus-visible::after { outline: 3px solid var(--orange-500); outline-offset: -3px; }
+.h2-wcard-go { display: inline-block; margin-top: 10px; font-size: 0.76rem; font-weight: 800; color: var(--green-700); }
+.h2-wcard:hover .h2-wcard-go { color: var(--orange-600); }
+/* リンクのないカード（公開前など）は、押せるように見せない */
+.h2-wcard--static, .h2-marquee[data-marquee] .h2-wcard--static { cursor: inherit; }
+.h2-wcard--static:hover { transform: none; box-shadow: 0 14px 34px rgba(31, 77, 60, 0.12); }
+.h2-wcard--static:hover .h2-wcard-shot img { transform: none; }
+@media (max-width: 600px) {
+  .h2-wcard-go { margin-top: 6px; font-size: 0.66rem; }
+}
+
+/* 制作実績ページ：お客様の声（コンパクトなカードを並べる） */
+.w2-voices-section { background: var(--cream-100, #fbf7ef); }
+.w2-voices { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 8px; }
+.w2-voice { background: #fff; border-radius: var(--radius-lg, 20px); box-shadow: 0 10px 26px rgba(31, 77, 60, 0.08); padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.w2-voice-stars { display: flex; align-items: center; gap: 8px; color: var(--orange-500); font-size: 1rem; letter-spacing: 0.08em; line-height: 1; }
+.w2-voice-stars b { font-size: 0.82rem; font-weight: 800; color: var(--green-900); letter-spacing: 0; }
+.w2-voice-text { margin: 0; flex: 1; }
+.w2-voice-text p { font-size: 0.86rem; line-height: 1.8; color: var(--text-900, #2f3a36); }
+.w2-voice-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 10px; border-top: 1px dashed rgba(31, 77, 60, 0.18); font-size: 0.74rem; color: var(--text-600); }
+.w2-voice-name { font-weight: 800; color: var(--green-900); }
+.w2-voice-meta::before { content: "／"; margin-right: 4px; opacity: 0.6; }
+.w2-voice-src { margin-left: auto; font-weight: 700; color: var(--green-700); background: var(--green-100); border-radius: 999px; padding: 1px 10px; }
+@media (max-width: 600px) {
+  .w2-voices { grid-template-columns: 1fr; gap: 12px; }
+  .w2-voice { padding: 14px 16px 12px; }
+  .w2-voice-text p { font-size: 0.82rem; }
 }
