@@ -42,6 +42,7 @@ const STATIC_PAGES = [
   "https://fukushi-it-partner.com/subsidy-support/standard-plan.html",
   "https://fukushi-it-partner.com/subsidy-support/starter-plan.html",
   "https://fukushi-it-partner.com/startup-support.html",
+  "https://fukushi-it-partner.com/video-marketing.html",
   "https://fukushi-it-partner.com/works.html",
   "https://fukushi-it-partner.com/flow.html",
   "https://fukushi-it-partner.com/homepage-plan.html",
