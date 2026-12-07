@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方｜福祉ITパートナー</title>
+<meta name="description" content="WordPressの自動更新はオンにすべきか迷う福祉事業所の担当者に向けて、放置リスクと自動化のバランス、バックアップの重要性を実務目線で分かりやすく解説します。">
+<link rel="canonical" href="https://fukushi-it-partner.com/blog/article-2026-12-07-ef8a06d0496a.html">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方">
+<meta property="og:description" content="WordPressの自動更新はオンにすべきか迷う福祉事業所の担当者に向けて、放置リスクと自動化のバランス、バックアップの重要性を実務目線で分かりやすく解説します。">
+<meta property="og:url" content="https://fukushi-it-partner.com/blog/article-2026-12-07-ef8a06d0496a.html">
+<meta property="og:site_name" content="福祉ITパートナー">
+<meta property="og:image" content="https://fukushi-it-partner.com/assets/images/blog-library/hero-video/dBNv_NmLxqo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/images/android-chrome-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/ga4.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方",
+      "description": "WordPressの自動更新はオンにすべきか迷う福祉事業所の担当者に向けて、放置リスクと自動化のバランス、バックアップの重要性を実務目線で分かりやすく解説します。",
+      "image": [
+        "https://fukushi-it-partner.com/assets/images/blog-library/hero-video/dBNv_NmLxqo.jpg"
+      ],
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://fukushi-it-partner.com/blog/article-2026-12-07-ef8a06d0496a.html"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "福祉ITパートナー",
+        "url": "https://fukushi-it-partner.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "福祉ITパートナー",
+        "url": "https://fukushi-it-partner.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://fukushi-it-partner.com/assets/images/logo.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ホーム",
+          "item": "https://fukushi-it-partner.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "お役立ち情報",
+          "item": "https://fukushi-it-partner.com/blog.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方",
+          "item": "https://fukushi-it-partner.com/blog/article-2026-12-07-ef8a06d0496a.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-bar">
+    <a href="../index.html" class="brand">
+      <img src="../assets/images/logo-full.png" alt="福祉ITパートナー" class="brand-logo brand-logo--full" width="900" height="174">
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="../index.html">HOME</a></li>
+        <li><a href="../homepage-plan.html">料金プラン</a></li>
+        <li><a href="../works.html">制作実績</a></li>
+        <li><a href="../flow.html">制作までの流れ</a></li>
+        <li><a href="../blog.html" class="active">お役立ち情報</a></li>
+        <li><a href="../profile.html">プロフィール</a></li>
+        <li><a href="../contact.html">お問い合わせ</a></li>
+        <li class="nav-cta-mobile">
+          <a href="../contact.html#google-form-embed" class="btn btn-primary js-consult-link">無料相談はこちら</a>
+        </li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a href="../contact.html#google-form-embed" class="btn btn-primary js-consult-link">無料相談はこちら</a>
+    </div>
+    <button type="button" class="nav-toggle" aria-label="メニューを開く" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="container blog-article">
+      <a href="../blog.html" class="back-link">← お役立ち情報一覧へ戻る</a>
+      <h1>WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方</h1>
+      <div class="meta-row">
+        <span class="category-badge">IT活用</span>
+        <span class="blog-date"><time datetime="2026-12-07">2026.12.07</time></span>
+      </div>
+
+      <div class="article-eyecatch">
+        <a class="article-eyecatch-video-link" href="https://www.youtube.com/watch?v=dBNv_NmLxqo" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで元の動画を見る">
+          <img src="../assets/images/blog-library/hero-video/dBNv_NmLxqo.jpg" alt="">
+        </a>
+      </div>
+
+<aside class="buhio-note" data-pose="pointing" aria-label="ぶひおのひとこと"><img src="../assets/images/buhio/buhio-03-pointing.png" alt="パソコンの画面を指しながらWordPressの自動更新とバックアップの大切さを説明するぶひお" width="128" height="128" loading="lazy" decoding="async"><div><strong>ぶひおのひとこと</strong><p>自動更新とバックアップのバランスを整えて、安心してサイトを運用していこうね。</p></div></aside>
+
+<p>障害福祉サービスや就労支援事業所、グループホームを運営する法人や、これから新しく福祉事業を立ち上げようと準備を進めている方にとって、ホームページは利用者やご家族、そして地域に向けて日々の活動を届ける大切な窓口です。情報発信の基盤として多くの事業所でWordPressが活用されていますが、管理画面に表示される更新のお知らせを見ながら、「<strong>自動更新</strong>をオンにしておいて、知らない間にホームページが崩れたらどうしよう」と不安を感じる方は少なくありません。ウェブロードの山口さんが動画で紹介している内容をもとに、自動更新とどのように向き合い、安全な保守管理を続けていけばよいかを考えてみましょう。</p>
+<h2>自動更新を導入する本当の理由と、放置リスクの考え方</h2>
+<p>ホームページのプラグインやシステムに新しいバージョンが出たとき、「手動でこまめに確認すれば十分だ」と考えて自動更新をオフにしているケースがあります。しかし、担当者が週末に退社してから週明けの出勤日まで管理画面を開かない間に、使用しているプラグインに重要な脆弱性（セキュリティ上の弱点）の修正が出ることがあります。手動だけにしていると、お知らせに気付いてから作業できる時間を確保するまでにどうしてもタイムラグが生じてしまいます。<span class="article-marker">自動更新は、人が見ていない時間を補うためにも役立ちます。</span>ただし、オンにした瞬間にすべての不具合が完璧に防げるわけではなく、サイトの定期処理やサーバーの状態、受けている契約などによって動作が変わるため、設定の有無と実際の更新結果は分けて確認することが大切です。</p>
+<h2>本体・プラグイン・テーマを分けて考える運用のコツ</h2>
+<p>更新を整理しやすくするために、WordPressの管理では「本体の小さな修正」「本体の大きな更新」「プラグイン」「テーマ」の四つに分けて考えるのがおすすめです。安全面や不具合の修正を含む<strong>本体の小さな修正やセキュリティ系のプラグイン</strong>については、基本的には自動更新を有効にしておくのが実務的です。一方で、決済機能や会員機能、ページを組み立てるビルダー、お問い合わせフォームなどは、止まったときに業務への影響が大きいため、個別に対応の可否を判断します。また、テーマのファイルを直接書き換えている場合は、自動更新によってせっかくの変更が上書きされてしまうことがあるため、制作会社に確認しながら慎重に扱う必要があります。</p>
+<p><img src="../assets/images/blog-library/inline/inline-welfare-013.png" alt="福祉の現場を支えるイメージ" loading="lazy" class="article-inline-image"></p>
+<h2>管理画面での切り替えと、すべてを一度に変えない進め方</h2>
+<p>管理画面の「プラグイン」から「インストール済みプラグイン」を開くと、それぞれの状態を確認できます。「自動更新を有効化」と表示されているものはこれから有効にするためのリンクであり、「自動更新を無効化」と表示されているものは現在すでに有効になっている状態です。画面の言葉に惑わされないよう注意しながら、動画でも解説されているようにすべてを一度に切り替える必要はありません。まずは名前や役割、自動か手動かを一覧にして、会社の業務でどこに使われているかを整理してから、サイトごとに少しずつ設定を見直していきましょう。</p>
+<h2>設定した記憶ではなく、「今、戻せるか」を確認するバックアップ</h2>
+<p>自動更新や<strong>手動でのアップデート</strong>を行う際に最も重要なのがバックアップの体制です。「バックアップを設定したから大丈夫」と安心しがたく、ライセンスの期限切れで実際にはバックアップが取れなくなっていたというトラブルも起こり得ます。最低限、バックアップを有効にして、必要なファイルとデータベースを保存しているか、サーバー外の別の場所にも保存されているか、そして何日前まで戻せて誰に復旧を頼めるかの3点を定期的に確認しておきましょう。ネットショップや予約システムがある場合は、直前の状態に戻したときの注文や問い合わせの扱いについてもあらかじめルールを決めておくことが欠かせません。</p>
+<h2>福祉ITパートナーとしての見解とこれからの保守管理</h2>
+<p>事業者向けの解説動画で山口さんが指摘しているように、自動更新は人の手が回らない時間を補う便利な仕組みである一方、それだけに頼るのではなく、戻せるバックアップと人による確認を組み合わせる視点が欠かせません。福祉ITパートナーとしても、日々の支援や行政手続きに追われる福祉事業所の皆様が、安心してホームページを育てられるよう、こうした自動化と事前の備えのバランスを整えるお手伝いをしていきたいと考えています。最初のステップとして、まずは現在使っているプラグインの更新方針と、更新通知を受け取る担当者をチーム内で確認するところから始めてみてください。</p>
+<h2>出典・参考情報</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=dBNv_NmLxqo">ウェブロード（事業者向けWeb集客塾）｜WordPressの自動更新、オンで大丈夫？弊社の判断基準と更新前の準備｜事業者向けWeb集客塾【ウェブロード】</a></li>
+</ul>
+
+    </div>
+  </section>
+
+  <!-- 関連記事：content/articles/article-2026-12-07-ef8a06d0496a.md のrelatedフィールドから自動生成 -->
+  <section style="background: var(--cream-100);">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom: 24px;">関連記事</h2>
+      <div class="blog-list">
+
+        <a class="blog-list-item reveal" href="article-2026-12-06-4c7531e3b300.html">
+          <div class="blog-list-thumb">
+            <img src="../assets/images/blog-library/hero-video/E30_eEcEdPI.jpg" alt="" style="--hero-object-position: 50% 50%;">
+          </div>
+          <div class="blog-list-body">
+            <div class="meta-row">
+              <span class="category-badge">IT活用</span>
+              <span class="blog-date">2026.12.06</span>
+            </div>
+            <h3>プラグインの更新を後回しにしていませんか？放置すると起こるリスクと福祉事業所ホームページの保守管理</h3>
+            <p class="excerpt">福祉事業所のホームページでプラグイン更新を後回しにするリスクと、安全にアップデートを進めるための事前準備や保守管理のポイ…</p>
+            <span class="read-more">続きを読む</span>
+          </div>
+        </a>
+
+        <a class="blog-list-item reveal" href="article-2026-12-03-d120e5a0f1a2.html">
+          <div class="blog-list-thumb">
+            <img src="../assets/images/blog-library/hero-video/s4LESZn-Bnk.jpg" alt="" style="--hero-object-position: 50% 50%;">
+          </div>
+          <div class="blog-list-body">
+            <div class="meta-row">
+              <span class="category-badge">IT活用</span>
+              <span class="blog-date">2026.12.03</span>
+            </div>
+            <h3>WordPressのサイトヘルスで「致命的な問題」が出たときに：福祉事業所のホームページ保守管理と確認のポイント</h3>
+            <p class="excerpt">WordPressのサイトヘルスで「致命的な問題」と表示されたとき、パニックにならずに意味を正しく理解し、Web担当者へ…</p>
+            <span class="read-more">続きを読む</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container reveal">
+      <h2>まずはお気軽にご相談ください。</h2>
+      <div class="btn-group">
+        <a href="../contact.html#google-form-embed" class="btn btn-accent js-consult-link">無料相談はこちら</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h2 class="footer-title">サイトメニュー</h2>
+        <ul>
+          <li><a href="../index.html">HOME</a></li>
+          <li><a href="../index.html#services">サービス</a></li>
+          <li><a href="../homepage-plan.html">料金プラン</a></li>
+          <li><a href="../homepage-cost-reduction.html">HP維持費の見直し</a></li>
+          <li><a href="../server-domain-guide.html">サーバー・ドメイン比較</a></li>
+          <li><a href="../php-homepage-comparison.html">PHP・WordPress乗り換え比較</a></li>
+          <li><a href="../homepage-recovery.html">ホームページ再スタート 1.5万円</a></li>
+          <li><a href="../ameba-ownd-end.html">Ameba Owndの終了と移行ガイド</a></li>
+          <li><a href="../works.html">制作実績</a></li>
+          <li><a href="../flow.html">制作までの流れ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">情報発信・学び</h2>
+        <ul>
+          <li><a href="../blog.html" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="#4a8c6f"></rect><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg>お役立ち情報</a></li>
+          <li><a href="https://www.instagram.com/fukushi_it_partner/" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGradFooter" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FFDC80"></stop><stop offset="25%" stop-color="#FCAF45"></stop><stop offset="50%" stop-color="#E1306C"></stop><stop offset="75%" stop-color="#C13584"></stop><stop offset="100%" stop-color="#833AB4"></stop></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#igGradFooter)"></rect><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.6"></rect><circle cx="17.3" cy="6.7" r="1.1" fill="#fff"></circle></svg>Instagram｜福祉ITパートナー</a></li>
+          <li><a href="https://www.youtube.com/channel/UCO008bmCPVaEV-tFV1ApXMg" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF0000"></rect><polygon points="10,8.5 10,15.5 16,12" fill="#fff"></polygon></svg>YouTube｜ぶひおの3分福祉</a></li>
+          <li><a href="../course.html" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.2C5.2 4.1 8.3 4.3 11 6v13.2c-2.7-1.6-5.8-1.8-8.5-.8z" fill="#2c6b54"></path><path d="M21.5 5.2c-2.7-1.1-5.8-.9-8.5.8v13.2c2.7-1.6 5.8-1.8 8.5-.8z" fill="#4a8c6f"></path></svg>ホームページ作成講座</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">ご相談・運営者情報</h2>
+        <ul>
+          <li><a href="../contact.html#google-form-embed" class="js-consult-link">無料相談はこちら</a></li>
+          <li><a href="../contact.html">お問い合わせ</a></li>
+          <li><a href="../profile.html">プロフィール</a></li>
+          <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 福祉ITパートナー
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/article-emphasis.js" defer></script>
+</body>
+</html>

@@ -2,6 +2,18 @@
   {
     "type": "column",
     "category_label": "IT活用",
+    "title": "WordPressの自動更新はオンにすべき？更新前の準備とバックアップの考え方",
+    "date": "2026-12-07",
+    "image": "assets/images/blog-library/hero-video/dBNv_NmLxqo.jpg",
+    "image_alt": "",
+    "object_position": "50% 50%",
+    "description": "WordPressの自動更新はオンにすべきか迷う福祉事業所の担当者に向けて、放置リスクと自動化のバランス、バックアップの重要性を実務目線で分かりやすく解説します。",
+    "excerpt": "WordPressの自動更新はオンにすべきか迷う福祉事業所の担当者に向けて、放置リスクと自動化のバランス、バックアップの重要性を実務目線で分かりやすく解説します…",
+    "slug": "article-2026-12-07-ef8a06d0496a"
+  },
+  {
+    "type": "column",
+    "category_label": "IT活用",
     "title": "プラグインの更新を後回しにしていませんか？放置すると起こるリスクと福祉事業所ホームページの保守管理",
     "date": "2026-12-06",
     "image": "assets/images/blog-library/hero-video/E30_eEcEdPI.jpg",
