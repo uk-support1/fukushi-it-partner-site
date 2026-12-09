@@ -326,7 +326,6 @@ a:hover > * > .h2-arrow-link {
 .h2-row--other:hover { transform: none; background: rgba(255, 255, 255, 0.6); box-shadow: none; }
 .h2-row--other .h2-row-title { font-size: 0.85rem; font-weight: 700; color: var(--green-700); }
 .h2-row--other .h2-row-text { display: block; font-size: 0.72rem; }
-.h2-row-more { font-size: 0.75rem; font-weight: 700; color: var(--green-700); white-space: nowrap; }
 .h2-row-price--consult { font-size: 0.78rem; color: var(--green-700); background: #fff; border-radius: 999px; padding: 2px 10px; }
 
 /* 開所のしるし（左から右へ） */
