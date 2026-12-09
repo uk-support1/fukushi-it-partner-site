@@ -325,11 +325,19 @@
   transform: rotate(45deg);
 }
 
-.cs-cost-bubble span {
-  display: inline-block;
+.cs-cost-bubble {
+  text-align: center;
+}
+
+.cs-cost-bubble-lead {
+  display: block;
+  font-size: 0.85rem;
 }
 
 .cs-cost-bubble strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.3;
   color: var(--orange-600);
 }
 
