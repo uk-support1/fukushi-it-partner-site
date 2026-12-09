@@ -298,6 +298,41 @@
   font-size: 2.5rem;
 }
 
+/* 「もったいない」の一言：上向きの吹き出し。押しつけにならない控えめな色にする */
+.cs-cost-bubble {
+  position: relative;
+  margin: 6px 0 14px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--green-900);
+  background: var(--green-100);
+  border: 1px solid var(--green-500);
+  border-radius: var(--radius-sm);
+}
+
+.cs-cost-bubble::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 40px;
+  width: 10px;
+  height: 10px;
+  background: var(--green-100);
+  border-top: 1px solid var(--green-500);
+  border-left: 1px solid var(--green-500);
+  transform: rotate(45deg);
+}
+
+.cs-cost-bubble span {
+  display: inline-block;
+}
+
+.cs-cost-bubble strong {
+  color: var(--orange-600);
+}
+
 .cs-cost-card-foot {
   font-size: 0.8rem;
   color: var(--text-600);
