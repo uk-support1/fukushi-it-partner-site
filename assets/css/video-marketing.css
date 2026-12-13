@@ -41,6 +41,24 @@
 .vm-case .vm-up { color: var(--orange-600); font-weight: 800; }
 .vm-case-note { font-size: 0.78rem; color: var(--text-600); margin-top: 8px; }
 
+/* 導入事例：ここだけ深緑の背景＋オレンジで目立たせる */
+.vm-section--impact { background: linear-gradient(160deg, var(--green-900) 0%, var(--green-700) 100%); color: var(--white); }
+.vm-section--impact .section-tag { background: var(--orange-500); color: var(--white); }
+.vm-section--impact .section-title { color: var(--white); }
+.vm-section--impact .section-lead { color: rgba(255, 255, 255, 0.85); margin-left: auto; margin-right: auto; }
+.vm-impact-num { font-style: normal; color: var(--orange-500); font-size: 1.6em; font-weight: 800; line-height: 1; margin: 0 2px; }
+.vm-kpi { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 560px; margin: 0 auto 16px; padding: 0; }
+.vm-kpi li { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center; }
+.vm-kpi-label { display: block; font-size: 0.8rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); margin-bottom: 2px; }
+.vm-kpi-value { display: block; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+.vm-kpi-value small { font-size: 0.7em; }
+.vm-kpi-value strong { font-size: 1.45rem; font-weight: 800; color: var(--orange-500); }
+.vm-kpi-arrow { color: var(--orange-500); font-weight: 700; }
+.vm-section--impact .vm-case table { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); color: var(--text-900); }
+.vm-section--impact .vm-case th:last-child { background: var(--orange-600); }
+.vm-section--impact .vm-case td.vm-up { background: var(--orange-100); }
+.vm-section--impact .vm-case-note { color: rgba(255, 255, 255, 0.78); }
+
 .vm-faq { max-width: 640px; margin: 0 auto; }
 .vm-faq details { background: var(--cream-100); border-radius: var(--radius-sm); margin-bottom: 8px; }
 .vm-faq summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--green-900); list-style: none; font-size: 0.95rem; }
@@ -54,4 +72,7 @@
 @media (max-width: 560px) {
   .vm-section { padding: 36px 0; }
   .vm-examples { gap: 12px; }
+  .vm-kpi { gap: 6px; }
+  .vm-kpi-value { font-size: 0.78rem; }
+  .vm-kpi-value strong { font-size: 1.15rem; }
 }
