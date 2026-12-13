@@ -57,7 +57,7 @@ inline_image_selection:
     - recruit
     - seo
   allowTechnology: true
-published: false
+published: true
 description: WordPressの有料テーマやプラグインのライセンス期限切れがホームページ運営に与える影響と、契約者・更新・支払いを整理する保守管理のポイントを福祉事業所の現場目線で分かりやすく解説します。
 slug: article-2026-12-13-fc6e94dbdea0
 buhio:
