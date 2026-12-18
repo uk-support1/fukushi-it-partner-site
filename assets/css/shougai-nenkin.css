@@ -750,3 +750,26 @@
   .sn-matrix-corner span { font-size: 0.58rem; }
   .sn-amounts dd { font-size: 0.95rem; }
 }
+
+/* 結果の中の表：該当マスをぴかぴか光らせる */
+.sn-result-matrix-label { margin: 14px 0 6px; font-weight: 800; font-size: 0.85rem; color: var(--green-900); }
+.sn-result-matrix .sn-matrix { font-size: 0.78rem; }
+.sn-matrix th.is-axis { background: var(--orange-600); }
+.sn-matrix td.is-hit {
+  position: relative;
+  z-index: 1;
+  background: #fff3c4;
+  color: var(--orange-600);
+  outline: 3px solid var(--orange-600);
+  animation: sn-blink 1.1s ease-in-out infinite;
+}
+@keyframes sn-blink {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 150, 90, 0.75); transform: scale(1.04); background-color: #fff3c4; }
+  50% { box-shadow: 0 0 0 8px rgba(232, 150, 90, 0); transform: scale(1.1); background-color: #ffd98a; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-matrix td.is-hit { animation: none; }
+}
+@media (max-width: 600px) {
+  .sn-result-matrix .sn-matrix { font-size: 0.62rem; }
+}

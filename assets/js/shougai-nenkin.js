@@ -179,12 +179,37 @@
     return { scores: scores, avg: avg, degree: degree, grade: grade, r: r, c: c };
   }
 
+  // 表の該当マスを光らせ、行と列の見出しにも印をつける
+  function markTable(table, r, c) {
+    table.querySelectorAll(".is-hit, .is-axis").forEach(function (el) { el.classList.remove("is-hit", "is-axis"); });
+    if (r === null || r === undefined) return;
+    var row = table.tBodies[0].rows[r];
+    if (!row || !row.cells[c + 1]) return;
+    row.cells[c + 1].classList.add("is-hit");
+    row.cells[0].classList.add("is-axis");
+    var head = table.tHead.rows[0].cells[c + 1];
+    if (head) head.classList.add("is-axis");
+  }
   function highlightMatrix(r, c) {
-    if (!matrixTable) return;
-    matrixTable.querySelectorAll("td.is-hit").forEach(function (td) { td.classList.remove("is-hit"); });
-    if (r === null) return;
-    var row = matrixTable.tBodies[0].rows[r];
-    if (row && row.cells[c + 1]) row.cells[c + 1].classList.add("is-hit");
+    if (matrixTable) markTable(matrixTable, r, c);
+  }
+
+  // 結果の中に、実際の表を出して位置を示す
+  function renderResultMatrix(r, c) {
+    var box = document.getElementById("sn-result-matrix");
+    if (!box || !matrixTable) return;
+    var table = matrixTable.cloneNode(true);
+    table.removeAttribute("id");
+    if (isKiso()) {
+      table.querySelectorAll("tbody td").forEach(function (td) {
+        if (td.textContent.trim()) td.innerHTML = adaptForKiso(td.innerHTML.replace(/<br>/g, "")).replace("又は", "<br>又は");
+      });
+    }
+    markTable(table, r, c);
+    var hit = table.querySelector("td.is-hit");
+    if (hit && !hit.textContent.trim()) hit.textContent = "ここ";
+    box.innerHTML = "";
+    box.appendChild(table);
   }
 
   function gradeText(grade) {
@@ -277,6 +302,7 @@
         detail += "。障害基礎年金には3級がないため、表の「3級」を「2級非該当」と読みかえています。";
       }
       document.getElementById("sn-result-grade-detail").textContent = detail;
+      renderResultMatrix(res.r, res.c);
       gradeBox.hidden = false;
       lines.push("・等級の目安：" + g + "（判定の平均 " + avgShow + "／程度(" + res.degree + ")／" + (state.kind === "chiteki" ? "知的障害" : "精神障害") + "の書き方）");
     } else {
