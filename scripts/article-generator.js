@@ -161,7 +161,7 @@ async function repairEmphasis({apiKey,model,bodyMarkdown,initialRules,request,di
   return fallback;
 }
 
-async function generateArticle({apiKey, model, localDate, topic, sources = [], recentArticleStyles = [], request = requestGemini,
+async function generateArticle({apiKey, model, localDate, topic, sources = [], recentArticleStyles = [], campaign = null, request = requestGemini,
   diagnosticLog = message => console.log(message)}) {
   if (typeof apiKey !== "string" || !apiKey.trim()) fail("GEMINI_API_KEY_MISSING");
   model = resolveGeminiModel(model);
@@ -180,7 +180,7 @@ async function generateArticle({apiKey, model, localDate, topic, sources = [], r
     "本文は1,500〜2,500文字程度とし、H1は使わず、既存記事と同じく##と必要に応じて###、段落、箇条書きを使います。導入、基礎的な説明、実務への影響、今できること、締めくくりを自然に構成し（締めくくりの節も、見出しを「まとめ」にせず記事固有の言葉で付けます）、Q&Aは読者の疑問解消に必要な場合だけ含めます。" +
     "タイトルは入力されたtopic.titleを一字一句変えません。front matter、画像、URL、Markdownリンク、関連記事、日付、slug、出典一覧は出力しません。出典一覧はコード側で追加します。" +
     "存在しない制度、法律、補助金、自治体、サービス事例、URL、根拠のない数値や統計を作りません。" +
-    (timely
+    (campaign && typeof campaign.articleInstructions === "string" ? campaign.articleInstructions : timely
       ? "入力されたsourceInformationだけを最新情報の事実根拠として使い、原文を転載せず要約・再構成します。候補の概要から確認できない詳細は断定しません。構成上はニュースの概要、発表・変更の具体的内容、事業者との関係、現場の対応、当社の考察、次の行動を扱いますが、これは役割であり見出し文言ではありません。記事固有の言葉で自由に見出しを付けます。事実と当社の考察を明確に分け、当社見解では小規模事業者の対応、IT・AIによる業務改善、情報発信・集客、利用者や家族への影響をテーマに即して検討します。"
       : "制度、法律、補助金、報酬改定、金額、期限など最新性の確認が必要な事項は、確認済みの一次情報が入力にないため一般論に留め、断定しません。") +
     (hasVideoSource

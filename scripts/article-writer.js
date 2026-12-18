@@ -11,6 +11,7 @@ const { validateArticle } = require("./article-generator");
 const { CATEGORIES, TopicError } = require("./topic-selector");
 const { safeOfficialUrl } = require("./latest-info");
 const { selectBuhio } = require("./lib/buhio");
+const { campaignById, campaignSection } = require("./lib/theme-campaign");
 
 const IMAGE_BY_CATEGORY = {
   "Googleマップ／Googleビジネスプロフィール": {
@@ -194,7 +195,12 @@ function sourceSection(sources = []) {
   return `\n\n## 出典・参考情報\n\n${lines.join("\n")}`;
 }
 
-function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageOptions } = {}) {
+// 本文のあとにコードが付け足す部分。テーマ特集の期間中は、特集のご案内（リンク付き）を出典の前に入れる。
+function articleTrailer(sources = [], campaignId = null) {
+  return `${campaignSection(campaignId)}${sourceSection(sources)}`;
+}
+
+function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageOptions, campaignId = null } = {}) {
   validateTopicForDraft(topic);
   validateDate(date);
   const cleanArticle = validateArticle(JSON.stringify(article), topic);
@@ -203,6 +209,8 @@ function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageO
   const image = articleImage(topic.category, { ...imageOptions, content });
   const inline = inlineImage(topic.category, { ...imageOptions, content, omitWhenExhausted: true });
   if (!inline) warnInlineImageOmitted(topic.category);
+  const campaign = campaignId ? campaignById(campaignId) : null;
+  if (campaignId && !campaign) fail("INVALID_ARTICLE_CAMPAIGN");
   const metadata = {
     type: "column",
     category_label: topic.category,
@@ -224,9 +232,11 @@ function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageO
     description: cleanArticle.description,
     slug,
     buhio: selectBuhio(cleanArticle, cleanArticle.buhio),
-    ...(cleanArticle.emphasis ? {emphasis:cleanArticle.emphasis} : {})
+    ...(cleanArticle.emphasis ? {emphasis:cleanArticle.emphasis} : {}),
+    ...(campaign ? { campaign: campaign.id, cta_heading: campaign.cta.heading,
+      cta_button_text: campaign.cta.buttonText, cta_url: campaign.cta.url } : {})
   };
-  const markdown = `---\n${YAML.stringify(metadata).trimEnd()}\n---\n\n${insertInlineImage(cleanArticle.bodyMarkdown, inline)}${sourceSection(sources)}\n`;
+  const markdown = `---\n${YAML.stringify(metadata).trimEnd()}\n---\n\n${insertInlineImage(cleanArticle.bodyMarkdown, inline)}${articleTrailer(sources, campaignId)}\n`;
   const parsed = lib.parseFrontmatter(markdown);
   if (parsed.data.slug !== slug || parsed.data.published !== false || !parsed.body.trim()) {
     fail("INVALID_ARTICLE_MARKDOWN");
@@ -234,13 +244,13 @@ function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageO
   return { markdown, metadata };
 }
 
-function saveArticleDraft({ article, topic, date, sources = [], directory = lib.ARTICLES_DIR, imageRoot, imageKind = "hero", videoThumbnail = null }) {
+function saveArticleDraft({ article, topic, date, sources = [], directory = lib.ARTICLES_DIR, imageRoot, imageKind = "hero", videoThumbnail = null, campaignId = null }) {
   validateTopicForDraft(topic);
   for (let attempt = 0; attempt < 9999; attempt += 1) {
     const slug = availableSlug(article && article.title, date, directory);
     const filename = `${slug}.md`;
     const filePath = path.join(directory, filename);
-    const built = buildArticleMarkdown({ article, topic, date, slug, sources,
+    const built = buildArticleMarkdown({ article, topic, date, slug, sources, campaignId,
       imageOptions: { root: imageRoot || path.join(__dirname, ".."), articlesDir: directory, kind: imageKind, precomputedHero: videoThumbnail, asOfDate: date } });
     try {
       fs.writeFileSync(filePath, built.markdown, { encoding: "utf8", flag: "wx" });
@@ -264,6 +274,7 @@ module.exports = {
   insertInlineImage,
   availableSlug,
   sourceSection,
+  articleTrailer,
   buildArticleMarkdown,
   saveArticleDraft
 };
