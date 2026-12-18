@@ -52,7 +52,6 @@ const STATIC_PAGES = [
   "https://fukushi-it-partner.com/php-homepage-comparison.html",
   "https://fukushi-it-partner.com/homepage-recovery.html",
   "https://fukushi-it-partner.com/ameba-ownd-end.html",
-  "https://fukushi-it-partner.com/shougai-nenkin.html",
   "https://fukushi-it-partner.com/blog.html",
 ];
 const STATIC_PAGES_AFTER_ARTICLES = [
