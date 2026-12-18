@@ -1641,13 +1641,23 @@ section {
 }
 
 @media (max-width: 768px) {
-  /* スマホでも3列の横並びを維持する */
+  /* スマホでは2列：左にサイトメニュー、右に残りの列を縦に積む
+     （3列だと1列が狭く、見出しや文字が変な所で折り返すため） */
   .footer-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+  .footer-grid > .footer-col:first-child {
+    grid-row: span 2;
   }
   .footer-title {
     font-size: 0.85rem;
+  }
+  .footer-title-sub {
+    margin-top: 20px;
+  }
+  .footer-col li {
+    line-height: 1.5;
   }
   .footer-col a {
     font-size: 0.78rem;
@@ -1673,6 +1683,19 @@ section {
 
 .footer-col li {
   margin-bottom: 10px;
+}
+
+/* 見出し・リンクは <wbr> の位置（文節の切れ目）だけで折り返す。
+   入りきらない長い語だけは途中で折り返す */
+.footer-title,
+.footer-col a {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 1つの列に2つ目の見出しを置くとき（例：無料相談・診断） */
+.footer-title-sub {
+  margin-top: 28px;
 }
 
 .footer-col a {

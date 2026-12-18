@@ -7,7 +7,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
-const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+// <wbr> は折り返し位置の印（表示文字ではない）なので、文字の確認では取り除く
+const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n").replace(/<wbr>/g, "");
 const PAGE = "ameba-ownd-end.html";
 const BASE = "https://fukushi-it-partner.com/";
 const jsonLd = html => [...html.matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/g)].map(match => JSON.parse(match[1]));

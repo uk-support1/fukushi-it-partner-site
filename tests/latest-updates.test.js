@@ -6,7 +6,8 @@ const path = require("path");
 const vm = require("vm");
 const { execFileSync } = require("child_process");
 const ROOT = path.resolve(__dirname, "..");
-const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+// <wbr> は折り返し位置の印（表示文字ではない）なので、文字の確認では取り除く
+const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n").replace(/<wbr>/g, "");
 const { isPublicFile } = require("../scripts/prepare-pages");
 
 // ---- a tiny fake DOM, just enough to run assets/js/latest-updates.js without a browser ----
