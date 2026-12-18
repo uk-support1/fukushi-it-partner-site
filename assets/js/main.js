@@ -72,7 +72,10 @@ document.addEventListener("DOMContentLoaded", function () {
       })
         .then(function (response) {
           if (!response.ok) {
-            throw new Error("送信に失敗しました");
+            // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
+            // （確認画面を通って届く）
+            contactForm.submit();
+            return;
           }
           contactForm.hidden = true;
           if (contactSuccessEl) {
