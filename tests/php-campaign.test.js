@@ -8,7 +8,8 @@ const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const lib = require("../scripts/lib/articles");
-const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+// <wbr> は折り返し位置の印（表示文字ではない）なので、文字の確認では取り除く
+const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n").replace(/<wbr>/g, "");
 
 const HUB = "critical-php-vulnerability-2026-10";
 const SLUGS = [

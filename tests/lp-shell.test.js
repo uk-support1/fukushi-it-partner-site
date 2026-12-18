@@ -8,7 +8,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
-const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+// <wbr> は折り返し位置の印（表示文字ではない）なので、文字の確認では取り除く
+const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n").replace(/<wbr>/g, "");
 const textOf = html => html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, "").replace(/<br[^>]*>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
   if (entry.name === "node_modules" || entry.name.startsWith(".")) return [];

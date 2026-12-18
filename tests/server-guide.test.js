@@ -9,8 +9,10 @@ const path = require("path");
 const guide = require("../scripts/build-server-guide");
 
 const ROOT = path.resolve(__dirname, "..");
-const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
+// <wbr> は折り返し位置の印（表示文字ではない）なので、文字の確認では取り除く
+const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n").replace(/<wbr>/g, "");
 const data = JSON.parse(read("data/server-guide.json"));
+const pageRaw = fs.readFileSync(path.join(ROOT, "server-domain-guide.html"), "utf8").replace(/\r\n/g, "\n");
 const page = read("server-domain-guide.html");
 
 const SAKURA_REFERRAL = "https://secure.sakura.ad.jp/order/rs-domain/agency/rs/plans?aid=29aa6a6d92e19bd50eaff2cdc2e06320";
@@ -27,7 +29,7 @@ function anchors(html) {
 const idx = text => page.indexOf(text);
 
 test("ページの本文は、データ（data/server-guide.json）から作った内容と一致している（直したら npm run build:server-guide）", () => {
-  assert.equal(page, guide.build({ write: false }), "server-domain-guide.html is out of date");
+  assert.equal(pageRaw, guide.build({ write: false }).replace(/\r\n/g, "\n"), "server-domain-guide.html is out of date");
 });
 
 test("構成：冒頭の2つの導線 → 目的別おすすめ → サーバー比較表 → ドメイン比較 の順で、詳しい補足カードは後半にある", () => {
