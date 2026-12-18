@@ -236,29 +236,34 @@
     revealTimers.forEach(clearTimeout);
     revealTimers = [];
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // [要素, 次に進むまでの時間(ms), 出し方]
     var steps = [];
-    result.querySelectorAll(".sn-result-item").forEach(function (el) { steps.push([el, 350]); });
-    steps.push([document.getElementById("sn-result-notes"), 400]);
+    // 条件は1行ずつ、左から右へ（0.5秒）。次の行まで0.3秒あける
+    result.querySelectorAll(".sn-result-item").forEach(function (el) { steps.push([el, 800, "wipe"]); });
+    steps.push([document.getElementById("sn-result-notes"), 500, "fade"]);
     var gradeBox = document.getElementById("sn-result-grade");
     if (res) {
-      steps.push([gradeBox.querySelector(".sn-result-grade-label"), 700]);
-      steps.push([document.getElementById("sn-result-matrix-label"), 500]);
-      steps.push([document.getElementById("sn-result-matrix"), 400]);
-      steps.push(["hit", 1400]);
-      steps.push([document.getElementById("sn-result-grade-value"), 1200]);
-      steps.push([document.getElementById("sn-result-grade-detail"), 600]);
+      steps.push([gradeBox.querySelector(".sn-result-grade-label"), 500, "fade"]);
+      steps.push([document.getElementById("sn-result-matrix-label"), 400, "fade"]);
+      // 等級表はゆっくりじわじわ（2秒）
+      steps.push([document.getElementById("sn-result-matrix"), 2100, "slow"]);
+      // 該当マスの点滅（2回ほど）→ 0.3秒あけて等級の目安
+      steps.push(["hit", 2200 + 300, ""]);
+      steps.push([document.getElementById("sn-result-grade-value"), 1300, "big"]);
+      steps.push([document.getElementById("sn-result-grade-detail"), 500, "fade"]);
     }
-    steps.push([result.querySelector(".sn-result-caution"), 500]);
-    steps.push([result.querySelector(".sn-result-cta"), 400]);
+    steps.push([result.querySelector(".sn-result-caution"), 400, "fade"]);
+    steps.push([result.querySelector(".sn-result-cta"), 300, "fade"]);
     var hitCell = res ? document.querySelector("#sn-result-matrix td.is-hit") : null;
     if (hitCell) hitCell.classList.add("is-waiting");
     var axisEls = res ? Array.prototype.slice.call(document.querySelectorAll("#sn-result-matrix .is-axis")) : [];
     axisEls.forEach(function (el) { el.classList.remove("is-axis"); });
     if (res) highlightMatrix(null);
+    var ALL = ["sn-appear", "sn-appear-wipe", "sn-appear-slow", "sn-appear-big"];
     steps.forEach(function (st) {
       if (st[0] && st[0] !== "hit") {
-        st[0].classList.remove("sn-appear");
-        st[0].classList.add("sn-pending");
+        ALL.forEach(function (c) { st[0].classList.remove(c); });
+        st[0].classList.add(st[2] === "wipe" ? "sn-pending-wipe" : "sn-pending");
       }
     });
     var t = reduce ? 0 : 300;
@@ -269,8 +274,8 @@
           axisEls.forEach(function (el) { el.classList.add("is-axis"); });
           highlightMatrix(res.r, res.c);
         } else if (st[0]) {
-          st[0].classList.remove("sn-pending");
-          st[0].classList.add("sn-appear");
+          st[0].classList.remove("sn-pending", "sn-pending-wipe");
+          st[0].classList.add({ wipe: "sn-appear-wipe", slow: "sn-appear-slow", big: "sn-appear-big" }[st[2]] || "sn-appear");
         }
       }, t));
       t += reduce ? 0 : st[1];
@@ -363,7 +368,10 @@
     if (!skipped && res.avg !== null && res.degree !== null) {
       var g = gradeText(res.grade);
       var avgShow = (Math.floor(res.avg * 100) / 100).toFixed(2);
-      document.getElementById("sn-result-grade-value").textContent = g;
+      var valueEl = document.getElementById("sn-result-grade-value");
+      valueEl.textContent = g;
+      // 非該当だけのとき（と表に目安がないとき）は黒でやや小さく
+      valueEl.classList.toggle("is-none", /^\d級非該当$/.test(g) || res.grade === "");
       var detail = "判定の平均 " + avgShow + "（" + ROW_LABELS[res.r] + "）× 程度(" + res.degree + ")";
       if (res.grade === "") {
         detail += "。この組み合わせは表に目安がありません。2つの評価がかみ合っていない状態で、医師への確認などをしたうえで総合的に判断されます。";
