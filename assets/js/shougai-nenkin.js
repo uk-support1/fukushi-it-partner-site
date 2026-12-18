@@ -59,6 +59,19 @@
     return grade.replace(/3級非該当/g, "2級非該当").replace(/3級/g, "2級非該当").replace(/2級非該当又は2級非該当/g, "2級非該当");
   }
 
+  // 表のマスの文字を「2級」「又は」「非該当」などのかたまりで折り返す（スマホで「非該/当」のように切れないように）
+  function fmtCell(text) {
+    return text.replace(/(\d\.\d以上|\d\.\d未満|(?:又は)?\d級|非該当)/g, '<span class="sn-tk">$1</span><wbr>');
+  }
+  function formatTable(table, kiso) {
+    table.querySelectorAll("tbody th, tbody td").forEach(function (cell) {
+      var t = cell.textContent.trim();
+      if (!t) return;
+      if (kiso && cell.tagName === "TD") t = adaptForKiso(t);
+      cell.innerHTML = fmtCell(t);
+    });
+  }
+
   var root = document.getElementById("sn-check");
   if (!root) return;
 
@@ -70,6 +83,7 @@
   var toStep2 = document.getElementById("sn-to-step2");
   var toResult = document.getElementById("sn-to-result");
   var matrixTable = document.getElementById("sn-matrix-table");
+  if (matrixTable) formatTable(matrixTable, false);
 
   // ---- 7項目を組み立て ----
   var itemsEl = document.getElementById("sn-items");
@@ -190,9 +204,8 @@
     var head = table.tHead.rows[0].cells[c + 1];
     if (head) head.classList.add("is-axis");
   }
-  function highlightMatrix(r, c) {
-    if (matrixTable) markTable(matrixTable, r, c);
-  }
+  // ページ下の常設の表には印をつけない（点滅は結果画面の表だけ）
+  function highlightMatrix() {}
 
   // 結果の中に、実際の表を出して位置を示す
   function renderResultMatrix(r, c) {
@@ -200,11 +213,7 @@
     if (!box || !matrixTable) return;
     var table = matrixTable.cloneNode(true);
     table.removeAttribute("id");
-    if (isKiso()) {
-      table.querySelectorAll("tbody td").forEach(function (td) {
-        if (td.textContent.trim()) td.innerHTML = adaptForKiso(td.innerHTML.replace(/<br>/g, "")).replace("又は", "<br>又は");
-      });
-    }
+    formatTable(table, isKiso());
     markTable(table, r, c);
     var hit = table.querySelector("td.is-hit");
     if (hit && !hit.textContent.trim()) hit.textContent = "ここ";
@@ -369,7 +378,7 @@
       var g = gradeText(res.grade);
       var avgShow = (Math.floor(res.avg * 100) / 100).toFixed(2);
       var valueEl = document.getElementById("sn-result-grade-value");
-      valueEl.textContent = g;
+      valueEl.innerHTML = fmtCell(g);
       // 非該当だけのとき（と表に目安がないとき）は黒でやや小さく
       valueEl.classList.toggle("is-none", /^\d級非該当$/.test(g) || res.grade === "");
       var detail = "判定の平均 " + avgShow + "（" + ROW_LABELS[res.r] + "）× 程度(" + res.degree + ")";
