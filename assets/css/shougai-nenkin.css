@@ -850,3 +850,46 @@
   .sn-pending-wipe { clip-path: none; }
   .sn-appear-wipe, .sn-appear-slow, .sn-appear-big { animation: none; }
 }
+
+/* 表の左上：斜線で「程度→」「平均↓」 */
+.sn-matrix th.sn-matrix-corner {
+  position: relative;
+  min-width: 4.6em;
+  height: 3.2em;
+  padding: 0;
+  background: linear-gradient(to top right, var(--green-900) calc(50% - 1px), rgba(255, 255, 255, 0.45) 50%, var(--green-900) calc(50% + 1px));
+}
+.sn-matrix-corner .sn-corner-col,
+.sn-matrix-corner .sn-corner-row {
+  position: absolute;
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sn-matrix-corner .sn-corner-col { top: 7px; right: 7px; }
+.sn-matrix-corner .sn-corner-row { bottom: 7px; left: 7px; }
+.sn-page .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .sn-matrix th.sn-matrix-corner { min-width: 4.2em; }
+  .sn-matrix-corner .sn-corner-col, .sn-matrix-corner .sn-corner-row { font-size: 0.6rem; }
+  .sn-matrix-corner .sn-corner-col { top: 5px; right: 4px; }
+  .sn-matrix-corner .sn-corner-row { bottom: 5px; left: 4px; }
+}
+
+/* スマホで読みやすく：文節（<wbr>）の切れ目で改行する */
+.sn-page { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+/* JSで作る文（判定の項目・程度・結果）は通常の改行 */
+.sn-items, #sn-degree, .sn-result-list, .sn-result-notes, .sn-result-grade-detail, .sn-result-title, .sn-form textarea, .sn-form input { word-break: normal; }
+@media (max-width: 600px) {
+  .sn-target { padding: 12px 12px; }
+  .sn-target h3 { font-size: 0.92rem; }
+}
+.sn-matrix { word-break: normal; }
+.sn-tk { display: inline-block; white-space: nowrap; }
+@media (max-width: 600px) {
+  .sn-point { flex-direction: column; align-items: center; text-align: left; gap: 6px; padding: 16px; }
+  .sn-point img { width: 64px; }
+  .sn-result-grade-value { font-size: 1.9rem; }
+  .sn-result-grade-value.is-none { font-size: 1.5rem; }
+}
