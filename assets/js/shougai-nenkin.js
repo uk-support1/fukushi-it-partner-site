@@ -443,7 +443,12 @@
     btn.textContent = "送信中…";
     fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
       .then(function (r) {
-        if (!r.ok) throw new Error("failed");
+        if (!r.ok) {
+          // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
+          // （確認画面を通って届く）
+          form.submit();
+          return;
+        }
         form.hidden = true;
         ok.hidden = false;
         if (typeof window.gtag === "function") window.gtag("event", "shougai_consult_submit");
