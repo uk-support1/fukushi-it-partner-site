@@ -1,0 +1,394 @@
+/* 障害年金の無料相談ページ：簡易診断・等級の目安・相談フォーム */
+(function () {
+  "use strict";
+
+  // ---- 診断書（精神の障害用）「日常生活能力の判定」7項目 ----
+  // 1〜2は「自発的に」、3〜7は「おおむね」の書き方（診断書の様式どおり）
+  var ITEMS = [
+    { title: "適切な食事", help: "配膳などの準備も含めて、適当な量をバランスよくとることができるか", type: "a" },
+    { title: "身辺の清潔保持", help: "洗面・入浴・着替えなどの身体の清潔や、自室の掃除・片付けができるか", type: "a" },
+    { title: "金銭管理と買い物", help: "お金をひとりで管理してやりくりし、計画的に買い物ができるか", type: "b" },
+    { title: "通院と服薬", help: "決まったとおりに通院・服薬し、病状を主治医に伝えられるか", type: "b" },
+    { title: "他人との意思伝達及び対人関係", help: "人の話を聞く、自分の考えを伝える、集団での行動ができるか", type: "b" },
+    { title: "身辺の安全保持及び危機対応", help: "事故などの危険から身を守り、いつもと違うときに助けを求められるか", type: "b" },
+    { title: "社会性", help: "銀行や役所・公共施設をひとりで利用し、生活に必要な手続きができるか", type: "b" }
+  ];
+  var CHOICES = {
+    a: ["できる", "自発的にできるが、時には助言や指導が必要", "自発的・適正にはできないが、助言や指導があればできる", "助言や指導をしても、できない・行わない"],
+    b: ["できる", "おおむねできるが、時には助言や指導が必要", "助言や指導があればできる", "助言や指導をしても、できない・行わない"]
+  };
+  var DEGREES = {
+    seishin: [
+      "精神障害を認めるが、社会生活は普通にできる",
+      "家庭内での日常生活は普通にできるが、社会生活には援助が必要（例：家事はこなせるが、状況や手順が変わると困ることがある）",
+      "家庭内での単純な日常生活はできるが、時に応じて援助が必要（例：習慣になった外出はできるが、家事には助言や指導が必要）",
+      "日常生活における身のまわりのことも、多くの援助が必要（例：自分から話すことが少ない、お金の管理ができない）",
+      "身のまわりのこともほとんどできないため、常時の援助が必要（例：食事や身のまわりのことを自分からできない、外出に付き添いが必要）"
+    ],
+    chiteki: [
+      "知的障害を認めるが、社会生活は普通にできる",
+      "家庭内での日常生活は普通にできるが、社会生活には援助が必要（例：簡単な漢字の読み書きや会話はできるが、抽象的なことは難しい）",
+      "家庭内での単純な日常生活はできるが、時に応じて援助が必要（例：ごく簡単な読み書きや計算はでき、助言があれば作業ができる）",
+      "日常生活における身のまわりのことも、多くの援助が必要（例：簡単な文字や数字は分かり、保護的な環境なら単純作業ができる）",
+      "身のまわりのこともほとんどできないため、常時の援助が必要（例：文字や数の理解がほとんどなく、言葉でのやりとりも難しい）"
+    ]
+  };
+
+  // ---- 〔表1〕障害等級の目安（行：判定平均、列：程度(5)〜(1)） ----
+  var MATRIX = [
+    ["1級", "1級又は2級", "", "", ""],
+    ["1級又は2級", "2級", "2級", "", ""],
+    ["", "2級", "2級又は3級", "", ""],
+    ["", "2級", "2級又は3級", "3級又は3級非該当", ""],
+    ["", "", "3級", "3級又は3級非該当", ""],
+    ["", "", "", "3級非該当", "3級非該当"]
+  ];
+  var ROW_LABELS = ["3.5以上", "3.0以上3.5未満", "2.5以上3.0未満", "2.0以上2.5未満", "1.5以上2.0未満", "1.5未満"];
+
+  function rowIndex(avg) {
+    if (avg >= 3.5) return 0;
+    if (avg >= 3.0) return 1;
+    if (avg >= 2.5) return 2;
+    if (avg >= 2.0) return 3;
+    if (avg >= 1.5) return 4;
+    return 5;
+  }
+
+  // 障害基礎年金では「3級」を「2級非該当」に読みかえる
+  function adaptForKiso(grade) {
+    return grade.replace(/3級非該当/g, "2級非該当").replace(/3級/g, "2級非該当").replace(/2級非該当又は2級非該当/g, "2級非該当");
+  }
+
+  var root = document.getElementById("sn-check");
+  if (!root) return;
+
+  var state = { kind: "seishin", degree: null, scores: [] };
+  var step1 = document.getElementById("sn-step1");
+  var step2 = document.getElementById("sn-step2");
+  var result = document.getElementById("sn-result");
+  var progress = document.getElementById("sn-progress-bar");
+  var toStep2 = document.getElementById("sn-to-step2");
+  var toResult = document.getElementById("sn-to-result");
+  var matrixTable = document.getElementById("sn-matrix-table");
+
+  // ---- 7項目を組み立て ----
+  var itemsEl = document.getElementById("sn-items");
+  ITEMS.forEach(function (item, i) {
+    var li = document.createElement("li");
+    li.className = "sn-item";
+    var html = '<p class="sn-item-title"><span>' + (i + 1) + "</span>" + item.title + '</p><p class="sn-item-help">' + item.help + '</p><div class="sn-scale">';
+    CHOICES[item.type].forEach(function (label, k) {
+      html += '<label><input type="radio" name="item' + i + '" value="' + (k + 1) + '"><span><b>' + (k + 1) + "点</b>" + label + "</span></label>";
+    });
+    html += "</div>";
+    li.innerHTML = html;
+    itemsEl.appendChild(li);
+  });
+
+  // ---- 程度（精神／知的）を組み立て ----
+  var degreeEl = document.getElementById("sn-degree");
+  function renderDegrees() {
+    degreeEl.innerHTML = "";
+    DEGREES[state.kind].forEach(function (label, k) {
+      var n = k + 1;
+      var lab = document.createElement("label");
+      lab.innerHTML = '<input type="radio" name="degree" value="' + n + '"' + (state.degree === n ? " checked" : "") + "><span><b>(" + n + ")</b>" + label + "</span>";
+      degreeEl.appendChild(lab);
+    });
+  }
+  renderDegrees();
+  document.querySelectorAll(".sn-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.kind = tab.getAttribute("data-kind");
+      document.querySelectorAll(".sn-tab").forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderDegrees();
+    });
+  });
+
+  function val(name) {
+    var el = root.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+
+  function isKiso() {
+    var s = val("shoshin");
+    return s === "before20" || s === "kokumin";
+  }
+
+  // ---- STEP1 ----
+  var Q1 = ["age", "shoshin", "nofu", "elapsed", "type"];
+  function step1Done() {
+    return Q1.every(function (n) { return val(n) !== null; });
+  }
+  function updateProgress() {
+    var answered = Q1.filter(function (n) { return val(n) !== null; }).length;
+    for (var i = 0; i < 7; i++) if (val("item" + i)) answered++;
+    if (val("degree")) answered++;
+    progress.style.width = Math.round((answered / 13) * 100) + "%";
+  }
+
+  step1.addEventListener("change", function () {
+    // 20歳前に初診日がある場合、納付要件はない
+    var nofuQ = root.querySelector('[data-q="nofu"]');
+    var before20 = val("shoshin") === "before20";
+    nofuQ.classList.toggle("is-muted", before20);
+    if (before20 && !val("nofu")) {
+      root.querySelector('input[name="nofu"][value="ok"]').checked = true;
+    }
+    toStep2.disabled = !step1Done();
+    document.getElementById("sn-step1-hint").hidden = step1Done();
+    updateProgress();
+  });
+
+  function show(el) {
+    [step1, step2, result].forEach(function (s) { s.hidden = s !== el; });
+    var top = root.querySelector(".sn-diag").getBoundingClientRect().top + window.pageYOffset - 90;
+    window.scrollTo({ top: top, behavior: "smooth" });
+  }
+
+  toStep2.addEventListener("click", function () {
+    var mental = val("type") === "mental";
+    document.getElementById("sn-step2-intro").hidden = false;
+    document.getElementById("sn-step2-other").hidden = mental;
+    show(step2);
+  });
+  document.getElementById("sn-back1").addEventListener("click", function () { show(step1); });
+  document.getElementById("sn-skip-step2").addEventListener("click", function () { renderResult(true); });
+
+  // ---- STEP2：その場で平均・等級の目安を表示 ----
+  function calc() {
+    var scores = [];
+    for (var i = 0; i < 7; i++) {
+      var v = val("item" + i);
+      if (v) scores.push(Number(v));
+    }
+    var degree = val("degree") ? Number(val("degree")) : null;
+    var avg = scores.length === 7 ? scores.reduce(function (a, b) { return a + b; }, 0) / 7 : null;
+    var grade = null;
+    var r = null;
+    var c = null;
+    if (avg !== null && degree !== null) {
+      r = rowIndex(avg);
+      c = 5 - degree; // 列は(5)(4)(3)(2)(1)の順
+      grade = MATRIX[r][c];
+    }
+    return { scores: scores, avg: avg, degree: degree, grade: grade, r: r, c: c };
+  }
+
+  function highlightMatrix(r, c) {
+    if (!matrixTable) return;
+    matrixTable.querySelectorAll("td.is-hit").forEach(function (td) { td.classList.remove("is-hit"); });
+    if (r === null) return;
+    var row = matrixTable.tBodies[0].rows[r];
+    if (row && row.cells[c + 1]) row.cells[c + 1].classList.add("is-hit");
+  }
+
+  function gradeText(grade) {
+    if (grade === null) return "－";
+    if (grade === "") return "表に目安なし";
+    return isKiso() ? adaptForKiso(grade) : grade;
+  }
+
+  step2.addEventListener("change", function (e) {
+    if (e.target.name === "degree") state.degree = Number(e.target.value);
+    var res = calc();
+    var sum = res.scores.reduce(function (a, b) { return a + b; }, 0);
+    document.getElementById("sn-live-avg").textContent = res.avg !== null ? (Math.floor(res.avg * 100) / 100).toFixed(2) : (res.scores.length ? sum + "点／" + res.scores.length + "項目" : "－");
+    document.getElementById("sn-live-deg").textContent = res.degree !== null ? "(" + res.degree + ")" : "－";
+    document.getElementById("sn-live-grade").textContent = gradeText(res.grade);
+    highlightMatrix(res.r, res.c);
+    toResult.disabled = !(res.avg !== null && res.degree !== null);
+    updateProgress();
+  });
+
+  toResult.addEventListener("click", function () { renderResult(false); });
+
+  // ---- 結果 ----
+  var summaryText = "";
+  function renderResult(skipped) {
+    var items = [];
+    var lines = [];
+    var age = val("age");
+    var shoshin = val("shoshin");
+    var nofu = val("nofu");
+    var elapsed = val("elapsed");
+    var caution = 0;
+
+    // 初診日
+    if (shoshin === "unknown") {
+      items.push(["warn", "初診日の確認が必要です", "どの年金の対象になるかは、初診日で決まります。通院歴をたどって一緒に確認しましょう。"]);
+      caution++;
+    } else {
+      var kind = shoshin === "kosei" ? "障害厚生年金（1〜3級）" : "障害基礎年金（1・2級）";
+      items.push(["ok", kind + "の対象になりそうです", shoshin === "before20" ? "20歳より前に初診日がある場合、20歳から受け取れる可能性があります。保険料の条件はありません。" : "初診日に入っていた年金の種類から考えた目安です。"]);
+    }
+    // 保険料
+    if (shoshin !== "before20") {
+      if (nofu === "ok") {
+        items.push(["ok", "保険料の条件は満たしていそうです", "念のため、年金事務所などで納付の記録を確認しておくと安心です。"]);
+      } else {
+        items.push(["warn", "保険料の納付状況の確認が必要です", "未納があっても、「3分の2以上」や「直近1年間」の条件を満たせば対象になります。記録を確認してみましょう。"]);
+        caution++;
+      }
+    }
+    // 1年6か月
+    if (elapsed === "yes") {
+      items.push(["ok", "請求できる時期になっています", "障害認定日（初診日から1年6か月）の状態によっては、さかのぼって受け取れる可能性もあります（最大5年分）。"]);
+    } else if (elapsed === "no") {
+      items.push(["info", "請求は、原則として初診日から1年6か月たってからです", "今のうちに書類の準備を始めておくと、スムーズです。人工透析など、早く請求できる場合もあります。"]);
+    } else {
+      items.push(["warn", "初診日からの期間の確認が必要です", "請求の時期は、初診日から1年6か月が目安です。"]);
+      caution++;
+    }
+    // 年齢
+    if (age === "65plus") {
+      items.push(["warn", "65歳以上の方は、請求できる方法が限られます", "障害認定日の時点での請求ができる場合があります。早めにご相談ください。"]);
+      caution++;
+    } else if (age === "under20") {
+      items.push(["info", "障害年金は、原則として20歳から受け取れます", "20歳になる前から、書類の準備を始めることができます。"]);
+    }
+
+    var listEl = document.getElementById("sn-result-list");
+    listEl.innerHTML = "";
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "sn-result-item sn-result-item--" + it[0];
+      li.innerHTML = "<strong>" + it[1] + "</strong><span>" + it[2] + "</span>";
+      listEl.appendChild(li);
+      lines.push("・" + it[1]);
+    });
+
+    document.getElementById("sn-result-title").textContent = caution === 0 ? "受け取れる可能性があります。準備を始めてみましょう。" : "確認が必要な点があります。一緒に整理しましょう。";
+
+    var gradeBox = document.getElementById("sn-result-grade");
+    var res = calc();
+    if (!skipped && res.avg !== null && res.degree !== null) {
+      var g = gradeText(res.grade);
+      var avgShow = (Math.floor(res.avg * 100) / 100).toFixed(2);
+      document.getElementById("sn-result-grade-value").textContent = g;
+      var detail = "判定の平均 " + avgShow + "（" + ROW_LABELS[res.r] + "）× 程度(" + res.degree + ")";
+      if (res.grade === "") {
+        detail += "。この組み合わせは表に目安がありません。2つの評価がかみ合っていない状態で、医師への確認などをしたうえで総合的に判断されます。";
+      } else if (isKiso() && /3級/.test(res.grade)) {
+        detail += "。障害基礎年金には3級がないため、表の「3級」を「2級非該当」と読みかえています。";
+      }
+      document.getElementById("sn-result-grade-detail").textContent = detail;
+      gradeBox.hidden = false;
+      lines.push("・等級の目安：" + g + "（判定の平均 " + avgShow + "／程度(" + res.degree + ")／" + (state.kind === "chiteki" ? "知的障害" : "精神障害") + "の書き方）");
+    } else {
+      gradeBox.hidden = true;
+    }
+
+    var typeLabel = { mental: "心の病気・発達障害・知的障害", body: "からだの障害", internal: "内臓の病気" }[val("type")];
+    summaryText = "【簡易診断の結果】\n・障害の種類：" + typeLabel + "\n" + lines.join("\n") + "\n\n";
+    show(result);
+    progress.style.width = "100%";
+  }
+
+  document.getElementById("sn-restart").addEventListener("click", function () {
+    root.querySelectorAll("input[type=radio]").forEach(function (r) { r.checked = false; });
+    state.degree = null;
+    renderDegrees();
+    toStep2.disabled = true;
+    toResult.disabled = true;
+    document.getElementById("sn-step1-hint").hidden = false;
+    ["sn-live-avg", "sn-live-deg", "sn-live-grade"].forEach(function (id) { document.getElementById(id).textContent = "－"; });
+    highlightMatrix(null);
+    root.querySelector('[data-q="nofu"]').classList.remove("is-muted");
+    updateProgress();
+    show(step1);
+  });
+
+  // 結果を相談フォームに添える
+  document.getElementById("sn-result-send").addEventListener("click", function () {
+    var msg = document.getElementById("sn-message");
+    if (msg && summaryText && msg.value.indexOf("【簡易診断の結果】") === -1) {
+      msg.value = summaryText + msg.value;
+    }
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "shougai_check_to_consult");
+    }
+  });
+})();
+
+/* 相談フォーム（Formspree） */
+(function () {
+  "use strict";
+  var form = document.getElementById("sn-form");
+  if (!form) return;
+  var btn = form.querySelector(".sn-form-submit");
+  var err = document.getElementById("sn-form-error");
+  var ok = document.getElementById("sn-form-success");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    btn.disabled = true;
+    btn.textContent = "送信中…";
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("failed");
+        form.hidden = true;
+        ok.hidden = false;
+        if (typeof window.gtag === "function") window.gtag("event", "shougai_consult_submit");
+      })
+      .catch(function () {
+        err.hidden = false;
+        btn.disabled = false;
+        btn.textContent = "無料で相談する";
+      });
+  });
+})();
+
+/* 英字の見出し（画面に入ったら書くように表示）、スマホの追従ボタン、動きを減らす設定 */
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduce) {
+    document.querySelectorAll(".sn-buhio-motion[data-still]").forEach(function (img) {
+      img.src = img.getAttribute("data-still");
+    });
+  }
+
+  var scripts = document.querySelectorAll(".sn-script");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-drawn");
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0 });
+    scripts.forEach(function (s) { io.observe(s); });
+  } else {
+    scripts.forEach(function (s) { s.classList.add("is-drawn"); });
+  }
+
+  var sticky = document.getElementById("sn-sticky");
+  var hero = document.querySelector(".sn-hero");
+  var contact = document.getElementById("sn-contact");
+  var check = document.getElementById("sn-check");
+  if (sticky && hero && contact) {
+    var onScroll = function () {
+      var y = window.pageYOffset;
+      var pastHero = y > hero.offsetTop + hero.offsetHeight - 80;
+      var atContact = contact.getBoundingClientRect().top < window.innerHeight * 0.6;
+      var inCheck = false;
+      if (check) {
+        var cr = check.getBoundingClientRect();
+        inCheck = cr.top < window.innerHeight * 0.5 && cr.bottom > window.innerHeight * 0.5;
+      }
+      var on = pastHero && !atContact && !inCheck;
+      sticky.classList.toggle("is-visible", on);
+      sticky.setAttribute("aria-hidden", on ? "false" : "true");
+      sticky.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+})();
