@@ -60,6 +60,7 @@ const STATIC_PAGES_AFTER_ARTICLES = [
   "https://fukushi-it-partner.com/strength-exchange.html",
   "https://fukushi-it-partner.com/comparative-advantage.html",
   "https://fukushi-it-partner.com/psychological-safety.html",
+  "https://fukushi-it-partner.com/shougai-nenkin.html",
   "https://fukushi-it-partner.com/contact.html",
   "https://fukushi-it-partner.com/privacy.html",
 ];
