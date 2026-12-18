@@ -236,28 +236,34 @@
     revealTimers.forEach(clearTimeout);
     revealTimers = [];
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // [要素, 次に進むまでの時間(ms), 出し方]
     var steps = [];
-    result.querySelectorAll(".sn-result-item").forEach(function (el) { steps.push([el, 500]); });
+    // 条件は1行ずつ、左から右へ（0.5秒）。次の行まで0.3秒あける
+    result.querySelectorAll(".sn-result-item").forEach(function (el) { steps.push([el, 800, "wipe"]); });
+    steps.push([document.getElementById("sn-result-notes"), 500, "fade"]);
     var gradeBox = document.getElementById("sn-result-grade");
     if (res) {
-      steps.push([gradeBox.querySelector(".sn-result-grade-label"), 700]);
-      steps.push([document.getElementById("sn-result-matrix-label"), 500]);
-      steps.push([document.getElementById("sn-result-matrix"), 400]);
-      steps.push(["hit", 1400]);
-      steps.push([document.getElementById("sn-result-grade-value"), 1200]);
-      steps.push([document.getElementById("sn-result-grade-detail"), 600]);
+      steps.push([gradeBox.querySelector(".sn-result-grade-label"), 500, "fade"]);
+      steps.push([document.getElementById("sn-result-matrix-label"), 400, "fade"]);
+      // 等級表はゆっくりじわじわ（2秒）
+      steps.push([document.getElementById("sn-result-matrix"), 2100, "slow"]);
+      // 該当マスの点滅（2回ほど）→ 0.3秒あけて等級の目安
+      steps.push(["hit", 2200 + 300, ""]);
+      steps.push([document.getElementById("sn-result-grade-value"), 1300, "big"]);
+      steps.push([document.getElementById("sn-result-grade-detail"), 500, "fade"]);
     }
-    steps.push([result.querySelector(".sn-result-caution"), 500]);
-    steps.push([result.querySelector(".sn-result-cta"), 400]);
+    steps.push([result.querySelector(".sn-result-caution"), 400, "fade"]);
+    steps.push([result.querySelector(".sn-result-cta"), 300, "fade"]);
     var hitCell = res ? document.querySelector("#sn-result-matrix td.is-hit") : null;
     if (hitCell) hitCell.classList.add("is-waiting");
     var axisEls = res ? Array.prototype.slice.call(document.querySelectorAll("#sn-result-matrix .is-axis")) : [];
     axisEls.forEach(function (el) { el.classList.remove("is-axis"); });
     if (res) highlightMatrix(null);
+    var ALL = ["sn-appear", "sn-appear-wipe", "sn-appear-slow", "sn-appear-big"];
     steps.forEach(function (st) {
       if (st[0] && st[0] !== "hit") {
-        st[0].classList.remove("sn-appear");
-        st[0].classList.add("sn-pending");
+        ALL.forEach(function (c) { st[0].classList.remove(c); });
+        st[0].classList.add(st[2] === "wipe" ? "sn-pending-wipe" : "sn-pending");
       }
     });
     var t = reduce ? 0 : 300;
@@ -268,8 +274,8 @@
           axisEls.forEach(function (el) { el.classList.add("is-axis"); });
           highlightMatrix(res.r, res.c);
         } else if (st[0]) {
-          st[0].classList.remove("sn-pending");
-          st[0].classList.add("sn-appear");
+          st[0].classList.remove("sn-pending", "sn-pending-wipe");
+          st[0].classList.add({ wipe: "sn-appear-wipe", slow: "sn-appear-slow", big: "sn-appear-big" }[st[2]] || "sn-appear");
         }
       }, t));
       t += reduce ? 0 : st[1];
@@ -287,58 +293,85 @@
     var elapsed = val("elapsed");
     var caution = 0;
 
-    // 初診日
+    // 条件ごとに ○（満たしていそう）△（確認が必要）×（まだ）で表示。補足は※で小さく
+    var ng = 0;
+    var notes = [];
+    function add(mark, label, value, note) {
+      items.push([mark, label, value]);
+      if (note) notes.push(note);
+      if (mark === "△") caution++;
+      if (mark === "×") ng++;
+    }
+    // 初診日（どの年金か）
     if (shoshin === "unknown") {
-      items.push(["warn", "初診日の確認が必要です", "どの年金の対象になるかは、初診日で決まります。通院歴をたどって一緒に確認しましょう。"]);
-      caution++;
+      add("△", "初診日の年金", "確認が必要", "※初診日に入っていた年金で、受け取れる年金の種類が決まります。");
+    } else if (shoshin === "kosei") {
+      add("○", "初診日の年金", "厚生年金 → 障害厚生年金（1〜3級）");
+    } else if (shoshin === "before20") {
+      add("○", "初診日の年金", "20歳前 → 障害基礎年金（1・2級）");
     } else {
-      var kind = shoshin === "kosei" ? "障害厚生年金（1〜3級）" : "障害基礎年金（1・2級）";
-      items.push(["ok", kind + "の対象になりそうです", shoshin === "before20" ? "20歳より前に初診日がある場合、20歳から受け取れる可能性があります。保険料の条件はありません。" : "初診日に入っていた年金の種類から考えた目安です。"]);
+      add("○", "初診日の年金", "国民年金 → 障害基礎年金（1・2級）");
     }
     // 保険料
-    if (shoshin !== "before20") {
-      if (nofu === "ok") {
-        items.push(["ok", "保険料の条件は満たしていそうです", "念のため、年金事務所などで納付の記録を確認しておくと安心です。"]);
-      } else {
-        items.push(["warn", "保険料の納付状況の確認が必要です", "未納があっても、「3分の2以上」や「直近1年間」の条件を満たせば対象になります。記録を確認してみましょう。"]);
-        caution++;
-      }
-    }
-    // 1年6か月
-    if (elapsed === "yes") {
-      items.push(["ok", "請求できる時期になっています", "障害認定日（初診日から1年6か月）の状態によっては、さかのぼって受け取れる可能性もあります（最大5年分）。"]);
-    } else if (elapsed === "no") {
-      items.push(["info", "請求は、原則として初診日から1年6か月たってからです", "今のうちに書類の準備を始めておくと、スムーズです。人工透析など、早く請求できる場合もあります。"]);
+    if (shoshin === "before20") {
+      add("○", "保険料の納付", "条件なし（20歳前の初診）");
+    } else if (nofu === "ok") {
+      add("○", "保険料の納付", "満たしていそう", "※念のため、年金事務所などで納付の記録を確認しておくと安心です。");
     } else {
-      items.push(["warn", "初診日からの期間の確認が必要です", "請求の時期は、初診日から1年6か月が目安です。"]);
-      caution++;
+      add("△", "保険料の納付", "確認が必要", "※未納があっても、「3分の2以上」か「直近1年に未納なし」を満たせば対象です。");
+    }
+    // 請求の時期
+    if (elapsed === "yes") {
+      add("○", "請求の時期", "請求できる", "※初診日から1年6か月の時点の状態によっては、さかのぼって受け取れることも（最大5年分）。");
+    } else if (elapsed === "no") {
+      add("×", "請求の時期", "まだ（初診日から1年6か月後から）", "※今から書類の準備ができます。人工透析など、早く請求できる場合もあります。");
+    } else {
+      add("△", "請求の時期", "確認が必要");
     }
     // 年齢
     if (age === "65plus") {
-      items.push(["warn", "65歳以上の方は、請求できる方法が限られます", "障害認定日の時点での請求ができる場合があります。早めにご相談ください。"]);
-      caution++;
+      add("△", "年齢", "65歳以上", "※65歳以上は請求できる方法が限られます。早めにご相談ください。");
     } else if (age === "under20") {
-      items.push(["info", "障害年金は、原則として20歳から受け取れます", "20歳になる前から、書類の準備を始めることができます。"]);
+      add("△", "年齢", "20歳未満", "※障害年金は原則20歳から受け取れます。準備は今から始められます。");
+    } else {
+      add("○", "年齢", "20〜64歳");
     }
 
     var listEl = document.getElementById("sn-result-list");
     listEl.innerHTML = "";
+    var markClass = { "○": "ok", "△": "warn", "×": "ng" };
     items.forEach(function (it) {
       var li = document.createElement("li");
-      li.className = "sn-result-item sn-result-item--" + it[0];
-      li.innerHTML = "<strong>" + it[1] + "</strong><span>" + it[2] + "</span>";
+      li.className = "sn-result-item sn-result-item--" + markClass[it[0]];
+      li.innerHTML = '<span class="sn-mark" aria-hidden="true">' + it[0] + '</span><span class="sn-cond-label">' + it[1] + '</span><span class="sn-cond-value">' + it[2] + "</span>";
+      li.setAttribute("aria-label", it[1] + "：" + it[2]);
       listEl.appendChild(li);
-      lines.push("・" + it[1]);
+      lines.push("・" + it[1] + "：" + it[0] + " " + it[2]);
     });
+    var notesEl = document.getElementById("sn-result-notes");
+    notesEl.innerHTML = "";
+    notes.forEach(function (n) {
+      var li = document.createElement("li");
+      li.textContent = n;
+      notesEl.appendChild(li);
+    });
+    notesEl.hidden = notes.length === 0;
 
-    document.getElementById("sn-result-title").textContent = caution === 0 ? "受け取れる可能性があります。準備を始めてみましょう。" : "確認が必要な点があります。一緒に整理しましょう。";
+    var title;
+    if (ng > 0) title = "まだ請求の時期ではありません。今から準備を始められます。";
+    else if (caution === 0) title = "条件はそろっていそうです。準備を始めてみましょう。";
+    else title = "確認が必要な条件があります。一緒に整理しましょう。";
+    document.getElementById("sn-result-title").textContent = title;
 
     var gradeBox = document.getElementById("sn-result-grade");
     var res = calc();
     if (!skipped && res.avg !== null && res.degree !== null) {
       var g = gradeText(res.grade);
       var avgShow = (Math.floor(res.avg * 100) / 100).toFixed(2);
-      document.getElementById("sn-result-grade-value").textContent = g;
+      var valueEl = document.getElementById("sn-result-grade-value");
+      valueEl.textContent = g;
+      // 非該当だけのとき（と表に目安がないとき）は黒でやや小さく
+      valueEl.classList.toggle("is-none", /^\d級非該当$/.test(g) || res.grade === "");
       var detail = "判定の平均 " + avgShow + "（" + ROW_LABELS[res.r] + "）× 程度(" + res.degree + ")";
       if (res.grade === "") {
         detail += "。この組み合わせは表に目安がありません。2つの評価がかみ合っていない状態で、医師への確認などをしたうえで総合的に判断されます。";
