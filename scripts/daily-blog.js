@@ -6,6 +6,8 @@ const { generateArticle } = require("./article-generator");
 const { saveArticleDraft } = require("./article-writer");
 const { collectLatestInfo, DEFAULT_SOURCES, loadYoutubeCache, onlyCurrentVideoSources } = require("./latest-info");
 const { fetchVideoThumbnail } = require("./lib/video-thumbnail");
+const { CAMPAIGNS, activeCampaign, nextCampaignTopic } = require("./lib/theme-campaign");
+const { recentStyles } = require("./lib/editorial");
 
 const VIDEO_SOURCES = DEFAULT_SOURCES.filter(source => source.kind === "video");
 const NEWEST_CANDIDATES = 5;
@@ -82,7 +84,7 @@ function resolveLocalDate(now, env) {
 
 async function prepareDailyBlog({now = new Date(), env = process.env, request, articleRequest, load,
   collect = collectLatestInfo, loadCache = loadYoutubeCache, fetchThumbnail = fetchVideoThumbnail,
-  save = saveArticleDraft, articlesDir, alreadyPublishedToday = hasArticleDatedToday,
+  save = saveArticleDraft, articlesDir, alreadyPublishedToday = hasArticleDatedToday, campaigns = [],
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms))} = {}) {
   const localDate = resolveLocalDate(now, env);
   // A second, later cron exists as a backup for when the primary 06:17 JST
@@ -105,6 +107,13 @@ async function prepareDailyBlog({now = new Date(), env = process.env, request, a
   // A backdated article is always evergreen: it must not cite any video or official
   // item, whose publication date would postdate the article.
   const evergreenOnly = env.DAILY_BLOG_FORCE_EVERGREEN === "true" && env.DAILY_BLOG_EVENT_NAME !== "schedule";
+  // テーマ特集の期間中（scripts/lib/theme-campaign.js）は、動画やAIのテーマ選定を使わず、
+  // 特集のテーマを上から順に書く。全部書き終えた日や期間外は、いつもの流れに戻る。
+  const campaign = evergreenOnly ? null : activeCampaign(localDate, campaigns);
+  if (campaign) {
+    const campaignResult = await prepareCampaignArticle({campaign, now, env, localDate, request, articleRequest, load, save, articlesDir});
+    if (campaignResult) return campaignResult;
+  }
   const filter = env.DAILY_BLOG_SOURCES_FILTER;
   const sources = evergreenOnly || filter === "cache" ? [] : VIDEO_SOURCES;
   const extraCandidates = evergreenOnly || filter === "live" ? [] : onlyCurrentVideoSources(loadCache({now}));
@@ -131,6 +140,24 @@ async function prepareDailyBlog({now = new Date(), env = process.env, request, a
       successfulSources:latest.successfulSources || 0,candidateCount:candidates.length},...selection,article,draft};
 }
 
+async function prepareCampaignArticle({campaign, now, env, localDate, request, articleRequest, load, save, articlesDir}) {
+  if(typeof env.GEMINI_API_KEY !== "string" || !env.GEMINI_API_KEY.trim()) throw new TopicError("GEMINI_API_KEY_MISSING");
+  let articles;
+  try { articles = (load || existingArticleInfo)(); } catch(error) { if(error instanceof TopicError) throw error; throw new TopicError("ARTICLE_READ_FAILED"); }
+  const next = nextCampaignTopic(campaign, articles.map(article => article.title));
+  if (!next) return null;
+  const generateArgs = {apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL,localDate,topic:next.topic,sources:next.sources,
+    recentArticleStyles:recentStyles(articles),campaign};
+  const requestForArticle = articleRequest === undefined ? request : articleRequest;
+  if (requestForArticle) generateArgs.request = requestForArticle;
+  const article = await generateArticleWithRetry(generateArgs);
+  const draft = save({article,topic:next.topic,sources:next.sources,date:localDate,directory:articlesDir,campaignId:campaign.id});
+  return {startedAt:now.toISOString(),localDate,timeZone:"Asia/Tokyo",status:"draft_saved",
+    articlesCreated:1,shouldPublish:false,latestInformation:{attemptedSources:0,successfulSources:0,candidateCount:0},
+    topic:next.topic,existingArticlesCount:articles.length,contentMode:"campaign",campaign:campaign.id,
+    sources:next.sources,article,draft};
+}
+
 function failureReport(error) {
   const report = {status:"failed",error:error instanceof TopicError ? error.code : "TOPIC_SELECTION_FAILED",
     articlesCreated:0,shouldPublish:false};
@@ -153,7 +180,8 @@ function writeResultFile(result, resultFile) {
 }
 
 if(require.main === module) {
-  prepareDailyBlog().then(result=>{
+  // テーマ特集は本番の実行だけに渡す（テストは日付に左右されないよう、既定では特集なし）。
+  prepareDailyBlog({campaigns:CAMPAIGNS}).then(result=>{
     writeResultFile(result,process.env.DAILY_BLOG_RESULT_FILE);
     console.log(JSON.stringify(result,null,2));
   }).catch(error=>{
@@ -163,4 +191,4 @@ if(require.main === module) {
     process.exitCode=1;
   });
 }
-module.exports={prepareDailyBlog,failureReport,writeResultFile,hasArticleDatedToday};
+module.exports={prepareDailyBlog,prepareCampaignArticle,failureReport,writeResultFile,hasArticleDatedToday};

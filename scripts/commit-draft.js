@@ -4,7 +4,7 @@ const cp = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const lib = require("./lib/articles");
-const { sourceSection, insertInlineImage } = require("./article-writer");
+const { articleTrailer, insertInlineImage } = require("./article-writer");
 const { THUMBNAIL_DIR } = require("./lib/video-thumbnail");
 
 class DraftCommitError extends Error {
@@ -85,7 +85,7 @@ function validateDraft(result, repoRoot, runGit) {
   catch { fail("DRAFT_MARKDOWN_INVALID"); }
   const savedInlineImage = typeof result.draft.metadata?.inline_image === "string"
     ? { image: result.draft.metadata.inline_image, category: result.draft.metadata.inline_image_category } : null;
-  const expectedBody = `${insertInlineImage(String(result.article.bodyMarkdown || ""), savedInlineImage)}${sourceSection(result.sources)}`.trim();
+  const expectedBody = `${insertInlineImage(String(result.article.bodyMarkdown || ""), savedInlineImage)}${articleTrailer(result.sources, result.campaign)}`.trim();
   if (parsed.data.published !== false || parsed.data.slug !== result.draft.slug ||
       parsed.data.title !== result.article.title || parsed.data.description !== result.article.description ||
       parsed.data.category_label !== result.topic.category || parsed.body.trim() !== expectedBody) {

@@ -52,6 +52,7 @@ const STATIC_PAGES = [
   "https://fukushi-it-partner.com/php-homepage-comparison.html",
   "https://fukushi-it-partner.com/homepage-recovery.html",
   "https://fukushi-it-partner.com/ameba-ownd-end.html",
+  "https://fukushi-it-partner.com/shougai-nenkin.html",
   "https://fukushi-it-partner.com/blog.html",
 ];
 const STATIC_PAGES_AFTER_ARTICLES = [
@@ -63,6 +64,12 @@ const STATIC_PAGES_AFTER_ARTICLES = [
   "https://fukushi-it-partner.com/contact.html",
   "https://fukushi-it-partner.com/privacy.html",
 ];
+
+// 記事ページ下部のボタンの行き先。front matter の cta_url はサイト内の固定ページ（例：shougai-nenkin.html）だけを許可する。
+function ctaHref(value) {
+  if (typeof value === "string" && /^[a-z0-9-]+\.html(?:#[A-Za-z0-9_-]+)?$/.test(value)) return "../" + value;
+  return "../contact.html#google-form-embed";
+}
 
 function formatDateDisplay(isoDate) {
   return String(isoDate || "").split("-").join(".");
@@ -365,7 +372,7 @@ function renderArticlePage(article, articlesBySlug, published, imagePositions = 
     lib.escapeHtml(data.cta_heading || "まずはお気軽にご相談ください。") +
     "</h2>\n" +
     '      <div class="btn-group">\n' +
-    '        <a href="../contact.html#google-form-embed" class="btn btn-accent js-consult-link">' +
+    '        <a href="' + lib.escapeHtml(ctaHref(data.cta_url)) + '" class="btn btn-accent js-consult-link">' +
     lib.escapeHtml(data.cta_button_text || "無料相談はこちら") +
     "</a>\n" +
     "      </div>\n" +

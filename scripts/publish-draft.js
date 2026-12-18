@@ -5,7 +5,7 @@ const path = require("path");
 const lib = require("./lib/articles");
 const { generateBlog } = require("./generate-blog");
 const { DraftCommitError, defaultRunGit } = require("./commit-draft");
-const { sourceSection } = require("./article-writer");
+const { articleTrailer } = require("./article-writer");
 const { THUMBNAIL_DIR } = require("./lib/video-thumbnail");
 
 function fail(code) { throw new DraftCommitError(code); }
@@ -93,7 +93,7 @@ function publishMarkdown(articlePath, daily) {
   let parsed;
   try { parsed = lib.parseFrontmatter(raw); }
   catch { fail("PUBLICATION_MARKDOWN_INVALID"); }
-  const expectedBody = `${String(daily.article.bodyMarkdown || "").trim()}${sourceSection(daily.sources)}`.trim();
+  const expectedBody = `${String(daily.article.bodyMarkdown || "").trim()}${articleTrailer(daily.sources, daily.campaign)}`.trim();
   // Inline illustrations are selected locally while the draft is saved. They
   // are presentation metadata, so validate the authored body after removing
   // that one generated line instead of rejecting an otherwise intact draft.
