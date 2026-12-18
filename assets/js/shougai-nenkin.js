@@ -224,13 +224,57 @@
     var sum = res.scores.reduce(function (a, b) { return a + b; }, 0);
     document.getElementById("sn-live-avg").textContent = res.avg !== null ? (Math.floor(res.avg * 100) / 100).toFixed(2) : (res.scores.length ? sum + "点／" + res.scores.length + "項目" : "－");
     document.getElementById("sn-live-deg").textContent = res.degree !== null ? "(" + res.degree + ")" : "－";
-    document.getElementById("sn-live-grade").textContent = gradeText(res.grade);
-    highlightMatrix(res.r, res.c);
     toResult.disabled = !(res.avg !== null && res.degree !== null);
     updateProgress();
   });
 
   toResult.addEventListener("click", function () { renderResult(false); });
+
+  // ---- 結果画面：上から順に、じわじわ現れる ----
+  var revealTimers = [];
+  function playReveal(res) {
+    revealTimers.forEach(clearTimeout);
+    revealTimers = [];
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var steps = [];
+    result.querySelectorAll(".sn-result-item").forEach(function (el) { steps.push([el, 500]); });
+    var gradeBox = document.getElementById("sn-result-grade");
+    if (res) {
+      steps.push([gradeBox.querySelector(".sn-result-grade-label"), 700]);
+      steps.push([document.getElementById("sn-result-matrix-label"), 500]);
+      steps.push([document.getElementById("sn-result-matrix"), 400]);
+      steps.push(["hit", 1400]);
+      steps.push([document.getElementById("sn-result-grade-value"), 1200]);
+      steps.push([document.getElementById("sn-result-grade-detail"), 600]);
+    }
+    steps.push([result.querySelector(".sn-result-caution"), 500]);
+    steps.push([result.querySelector(".sn-result-cta"), 400]);
+    var hitCell = res ? document.querySelector("#sn-result-matrix td.is-hit") : null;
+    if (hitCell) hitCell.classList.add("is-waiting");
+    var axisEls = res ? Array.prototype.slice.call(document.querySelectorAll("#sn-result-matrix .is-axis")) : [];
+    axisEls.forEach(function (el) { el.classList.remove("is-axis"); });
+    if (res) highlightMatrix(null);
+    steps.forEach(function (st) {
+      if (st[0] && st[0] !== "hit") {
+        st[0].classList.remove("sn-appear");
+        st[0].classList.add("sn-pending");
+      }
+    });
+    var t = reduce ? 0 : 300;
+    steps.forEach(function (st) {
+      revealTimers.push(setTimeout(function () {
+        if (st[0] === "hit") {
+          if (hitCell) hitCell.classList.remove("is-waiting");
+          axisEls.forEach(function (el) { el.classList.add("is-axis"); });
+          highlightMatrix(res.r, res.c);
+        } else if (st[0]) {
+          st[0].classList.remove("sn-pending");
+          st[0].classList.add("sn-appear");
+        }
+      }, t));
+      t += reduce ? 0 : st[1];
+    });
+  }
 
   // ---- 結果 ----
   var summaryText = "";
@@ -313,6 +357,7 @@
     summaryText = "【簡易診断の結果】\n・障害の種類：" + typeLabel + "\n" + lines.join("\n") + "\n\n";
     show(result);
     progress.style.width = "100%";
+    playReveal(!skipped && res.avg !== null && res.degree !== null ? res : null);
   }
 
   document.getElementById("sn-restart").addEventListener("click", function () {
@@ -322,7 +367,7 @@
     toStep2.disabled = true;
     toResult.disabled = true;
     document.getElementById("sn-step1-hint").hidden = false;
-    ["sn-live-avg", "sn-live-deg", "sn-live-grade"].forEach(function (id) { document.getElementById(id).textContent = "－"; });
+    ["sn-live-avg", "sn-live-deg"].forEach(function (id) { document.getElementById(id).textContent = "－"; });
     highlightMatrix(null);
     root.querySelector('[data-q="nofu"]').classList.remove("is-muted");
     updateProgress();

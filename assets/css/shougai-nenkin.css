@@ -773,3 +773,24 @@
 @media (max-width: 600px) {
   .sn-result-matrix .sn-matrix { font-size: 0.62rem; }
 }
+
+/* 結果画面：段階的に現れる */
+.sn-pending { opacity: 0; transform: translateY(10px); }
+.sn-appear { animation: sn-appear 0.9s ease forwards; }
+@keyframes sn-appear {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.sn-result-grade-value.sn-appear { animation: sn-appear-big 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@keyframes sn-appear-big {
+  0% { opacity: 0; transform: scale(0.85); filter: blur(8px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.sn-matrix td.is-hit.is-waiting { animation: none; outline: 0; background: #f5f7f6; transform: none; color: transparent; }
+.sn-matrix th.is-axis { transition: background 0.6s ease; }
+.sn-live-box--next { background: var(--white); color: var(--text-600); border: 2px dashed var(--border-soft); }
+.sn-live-box--next strong { font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) {
+  .sn-pending { opacity: 1; transform: none; }
+  .sn-appear, .sn-result-grade-value.sn-appear { animation: none; }
+}
