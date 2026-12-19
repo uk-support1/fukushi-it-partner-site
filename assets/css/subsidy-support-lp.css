@@ -1556,11 +1556,20 @@ body.jlp-body {
   font-weight: 700;
   color: var(--orange-600);
 }
+/* 縦長のショート動画用 */
+.jlp-video-ref-card--short {
+  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+}
+.jlp-video-ref-card--short .jlp-video-ref-thumb {
+  aspect-ratio: 9 / 16;
+}
 @media (max-width: 600px) {
   .jlp-video-ref-card {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+  .jlp-video-ref-card--short { grid-template-columns: 120px minmax(0, 1fr); }
+  .jlp-video-ref-card--short .jlp-video-ref-link { word-break: keep-all; }
   .jlp-video-ref-buhio img { width: 80px; height: 80px; }
   .jlp-video-ref-bubble { font-size: 0.88rem; padding: 8px 12px; }
 }
