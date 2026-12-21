@@ -8,7 +8,7 @@ function isPublicFile(file) {
   if (file.split("/").some(part => part === "..")) return false;
   return /^[^/]+\.html$/i.test(file) ||
     /^(assets|blog|course|subsidy-support)\//.test(file) ||
-    ["CNAME", ".nojekyll", "favicon.ico", "robots.txt", "sitemap.xml", "site.webmanifest", "data/blog-index.json", "data/course-index.json"].includes(file);
+    ["CNAME", ".nojekyll", "favicon.ico", "robots.txt", "llms.txt", "sitemap.xml", "site.webmanifest", "data/blog-index.json", "data/course-index.json"].includes(file);
 }
 
 function prepare(destination) {
