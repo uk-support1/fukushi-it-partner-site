@@ -20,19 +20,124 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "福祉ITパートナー",
-  "alternateName": "福祉ITパートナー公式サイト",
-  "url": "https://fukushi-it-partner.com/"
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "福祉ITパートナー",
-  "url": "https://fukushi-it-partner.com/",
-  "logo": "https://fukushi-it-partner.com/assets/images/logo.png"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://fukushi-it-partner.com/#website",
+      "name": "福祉ITパートナー",
+      "alternateName": "福祉ITパートナー公式サイト",
+      "url": "https://fukushi-it-partner.com/",
+      "inLanguage": "ja",
+      "publisher": {
+        "@id": "https://fukushi-it-partner.com/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://fukushi-it-partner.com/#organization",
+      "name": "福祉ITパートナー",
+      "url": "https://fukushi-it-partner.com/",
+      "logo": "https://fukushi-it-partner.com/assets/images/logo.png",
+      "description": "福祉ITパートナーは、精神保健福祉士が運営する、福祉・介護・医療分野に特化したホームページ・ランディングページ制作サービスです。2万円からの低価格・最短48時間のスピード制作・高品質なデザインで、福祉の現場を理解したIT担当として伴走します（他業種の方もご相談いただけます）。",
+      "founder": {
+        "@id": "https://fukushi-it-partner.com/profile.html#person"
+      },
+      "knowsAbout": [
+        "福祉事業所のホームページ制作",
+        "ランディングページ制作",
+        "福祉事業所の新規開設サポート",
+        "ホームページ維持費の見直し",
+        "AI・IT活用支援",
+        "障害年金"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/fukushi_it_partner/",
+        "https://www.youtube.com/channel/UCO008bmCPVaEV-tFV1ApXMg"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://fukushi-it-partner.com/profile.html#person",
+      "name": "上原 健太",
+      "jobTitle": "代表",
+      "url": "https://fukushi-it-partner.com/profile.html",
+      "worksFor": {
+        "@id": "https://fukushi-it-partner.com/#organization"
+      },
+      "hasCredential": [
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "精神保健福祉士"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "個人情報保護士"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://fukushi-it-partner.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "福祉ITパートナーは、どんなサービスですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "福祉ITパートナーは、精神保健福祉士の上原健太が運営する、福祉・介護・医療分野に特化したホームページ制作・IT支援のサービスです。ホームページ制作は2万円から、素材がそろっている場合は最短48時間で公開できます。福祉以外の業種のご相談も承ります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "何を作りたいか、まだ決まっていなくても相談できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい、大丈夫です。「何から始めればいいかわからない」「今のホームページを見直したい」といった段階からご相談いただけます。原稿や写真がそろっていなくてもかまいません。ご相談は無料です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "費用はどれくらいかかりますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ホームページ制作は、おまかせライトプラン2万円、ブランディングプラン5万円です（表示価格がお支払いの総額です。消費税はかかりません）。サーバー契約・ドメイン取得・公開作業は基本料金に含まれません。くわしくは料金プランをご覧ください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "どれくらいで公開できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "納期の目安は14日、素材がそろっている場合は最短48時間からです。内容量や修正回数、ご確認のタイミングにより前後します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "公開したあとの更新は、自分でできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "文章の修正や写真の差し替えは、ご自身でも行っていただけます。更新のご依頼や「ちょっと困った」ときのご相談も承ります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "今のホームページの管理費が高い気がします。",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "今の契約を確認するHP維持費の見直し診断は0円です。必ず安くなるとはお約束できませんが、乗り換えた方がよいか、そのままがよいかを正直にお伝えします。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "福祉以外の業種でも依頼できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい、ご相談いただけます。美容室・パーソナルジム・旅館・建築設計事務所などのモデルページもご覧ください。"
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 
@@ -492,6 +597,10 @@
         <h2 class="h2-title" id="h2-faq-title">よくあるご質問</h2>
       </div>
       <div class="h2-faq-list reveal">
+        <details class="h2-faq-item">
+          <summary>福祉ITパートナーは、どんなサービスですか？</summary>
+          <p>福祉ITパートナーは、精神保健福祉士の上原健太が運営する、福祉・介護・医療分野に特化したホームページ制作・IT支援のサービスです。ホームページ制作は2万円から、素材がそろっている場合は最短48時間で公開できます。福祉以外の業種のご相談も承ります。</p>
+        </details>
         <details class="h2-faq-item">
           <summary>何を作りたいか、まだ決まっていなくても相談できますか？</summary>
           <p>はい、大丈夫です。「何から始めればいいかわからない」「今のホームページを見直したい」といった段階からご相談いただけます。原稿や写真がそろっていなくてもかまいません。ご相談は無料です。</p>

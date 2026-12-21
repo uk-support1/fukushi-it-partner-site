@@ -5698,3 +5698,68 @@ section {
 @media (max-width: 480px) {
   .pi-group { padding: 18px 14px 20px; border-radius: 20px; }
 }
+
+/* ===== プロフィール：事業者情報 ===== */
+.profile-facts {
+  padding: 56px 0 64px;
+  background: var(--cream-100);
+}
+.profile-facts .container { max-width: 860px; }
+.profile-facts-en {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--orange-500);
+  margin-bottom: 4px;
+}
+.profile-facts-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--green-900);
+  margin-bottom: 12px;
+}
+.profile-facts-lead {
+  line-height: 1.9;
+  margin-bottom: 20px;
+}
+.profile-facts-list {
+  margin: 0;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+.profile-facts-list > div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--green-100);
+}
+.profile-facts-list > div:first-child { border-top: 0; }
+.profile-facts-list dt {
+  font-weight: 700;
+  color: var(--green-700);
+}
+.profile-facts-list dd {
+  margin: 0;
+  line-height: 1.8;
+}
+.profile-facts-list dd small {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 4px;
+}
+.profile-facts-list a {
+  color: var(--green-700);
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .profile-facts-list > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 12px 16px;
+  }
+}

@@ -1,0 +1,40 @@
+# 福祉ITパートナー
+
+> 福祉ITパートナーは、精神保健福祉士の上原健太が運営する、福祉・介護・医療分野に特化したホームページ・ランディングページ制作とIT支援のサービスです。ホームページ制作は2万円から、素材がそろえば最短48時間で公開できます（納期の目安は14日）。福祉以外の業種のご相談も承ります。
+
+- 公式サイト: https://fukushi-it-partner.com/
+- 運営者: 上原 健太（代表／精神保健福祉士・個人情報保護士・ウェブデザイナー）
+- ご相談: 無料。メール・電話・オンライン・対面のいずれも対応しています（お問い合わせ: https://fukushi-it-partner.com/contact.html ）
+- 料金の表記: 表示価格がお支払いの総額です。消費税はかかりません。サーバー・ドメインなどの実費は別にかかります。
+
+## サービスと料金
+
+- [ホームページ制作の料金プラン](https://fukushi-it-partner.com/homepage-plan.html): おまかせライトプラン 2万円（1ページ）、ブランディングプラン 5万円（構成をご提案）。スマホ対応・基本的なSEO設定・Googleマップの設置を含みます。
+- [新規開設サポート](https://fukushi-it-partner.com/startup-support.html): 9万円。障害福祉事業所の開業相談・事業計画・開設準備のご相談から、ホームページ制作・Googleマップ登録まで伴走します。申請書類はお客様ご自身で作成し、内容のご相談をお受けします。
+- [ホームページ再スタート](https://fukushi-it-partner.com/homepage-recovery.html): 1.5万円。見られなくなったホームページを、1ページの新しいホームページとして作り直します（データ復旧ではありません）。
+- [HP維持費の見直し・乗り換え](https://fukushi-it-partner.com/homepage-cost-reduction.html): 現在の契約を確認する診断は0円、乗り換えプランは5万円。福祉ITパートナーへの月額管理費は必須ではありません。
+- スポットサポート・安心サポート: 公開後の修正やトラブルに。スポットサポート 5,500円〜／回、安心サポート 月4,400円（任意）。
+- [アプリ開発](https://fukushi-it-partner.com/app-development.html): スマホで使えるWebアプリを2万円から制作します。
+- [動画で集客](https://fukushi-it-partner.com/video-marketing.html): 生成AIを活用した短い動画づくりと、Instagram・YouTube・ホームページでの配信のお手伝い。
+- [補助金活用支援](https://fukushi-it-partner.com/subsidy-support/): 小規模事業者持続化補助金を活用したご提案（ご相談）。
+- [集客・広報支援／AI・IT活用支援](https://fukushi-it-partner.com/support.html): Googleマップ・SNS・業務ツールの活用など（ご相談）。
+
+## 運営者・会社について
+
+- [プロフィール](https://fukushi-it-partner.com/profile.html): 代表 上原健太の経歴と、福祉事業所に特化したホームページ制作を始めた理由。
+- [代表の理念・想い](https://fukushi-it-partner.com/philosophy.html): パーパス・ミッション・ビジョン・バリュー。
+- [制作実績](https://fukushi-it-partner.com/works.html): 福祉事業所・団体などの制作事例とモデルページ。
+- [制作までの流れ](https://fukushi-it-partner.com/flow.html): ご相談から公開までの進め方。
+
+## 情報発信・無料の診断
+
+- [お役立ち情報](https://fukushi-it-partner.com/blog.html): 福祉事業所のホームページづくり、IT活用、Googleサービス、AI活用などの記事。
+- [ホームページ作成講座](https://fukushi-it-partner.com/course.html): 福祉事業所の経営者・管理者向けに、Web・AI・IT・集客を基礎から学べる講座。
+- [障害年金の無料相談・簡易診断](https://fukushi-it-partner.com/shougai-nenkin.html): 受給の条件・等級の目安・申請の流れの解説と、ご家族・支援者からの無料相談。
+- [レンタルサーバー・ドメイン比較](https://fukushi-it-partner.com/server-domain-guide.html)
+- [PHPホームページの更新・乗り換え方法の比較](https://fukushi-it-partner.com/php-homepage-comparison.html)
+
+## 公式アカウント
+
+- Instagram: https://www.instagram.com/fukushi_it_partner/
+- YouTube（ぶひおの3分福祉）: https://www.youtube.com/channel/UCO008bmCPVaEV-tFV1ApXMg
