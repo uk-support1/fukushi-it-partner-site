@@ -1365,3 +1365,22 @@ a:hover > * > .h2-arrow-link {
 /* アプリ開発カード：ここならの評価（★） */
 .h2-row-stars { color: var(--orange-500); font-weight: 800; white-space: nowrap; }
 .h2-row-new { display: inline-block; background: var(--orange-500); color: #fff; font-size: 0.66rem; font-weight: 800; border-radius: 999px; padding: 1px 7px; margin-right: 6px; vertical-align: 2px; letter-spacing: 0.04em; }
+
+/* トップ最後の相談エリア：LINEで相談（控えめな文字リンク） */
+.h2-cta-line {
+  margin-top: 22px;
+  font-size: 0.92rem;
+}
+.h2-cta-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  opacity: 0.9;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  transition: opacity 0.2s ease;
+}
+.h2-cta-line a:hover { opacity: 1; text-decoration-color: #fff; }
+.h2-cta-line svg { width: 20px; height: 20px; flex-shrink: 0; }

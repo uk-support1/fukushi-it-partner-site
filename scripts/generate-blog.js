@@ -412,6 +412,7 @@ function renderArticlePage(article, articlesBySlug, published, imagePositions = 
     '        <ul>\n' +
     '          <li><a href="../contact.html#google-form-embed" class="js-consult-link">無料相談は<wbr>こちら</a></li>\n' +
     '          <li><a href="../contact.html">お問い合わせ</a></li>\n' +
+    '          <li><a href="https://line.me/R/ti/p/@926wbftt" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#06C755"></rect><path d="M12 5.6c-4.1 0-7.4 2.6-7.4 5.8 0 2.9 2.6 5.3 6.1 5.7.4.1.5.4.4.7l-.2 1.2c-.1.4.3.6.6.4 2.7-1.5 6.5-4.2 7.5-6.3.3-.6.4-1.1.4-1.7 0-3.2-3.3-5.8-7.4-5.8z" fill="#fff"></path></svg>LINEで<wbr>相談する</a></li>\n' +
     '          <li><a href="../profile.html">プロフィール</a></li>\n' +
     '          <li><a href="../privacy.html">プライバシー<wbr>ポリシー</a></li>\n' +
     '        </ul>\n' +
@@ -674,6 +675,7 @@ function buildBlogHtml(blogIndex) {
     '        <ul>\n' +
     '          <li><a href="contact.html#google-form-embed" class="js-consult-link">無料相談は<wbr>こちら</a></li>\n' +
     '          <li><a href="contact.html">お問い合わせ</a></li>\n' +
+    '          <li><a href="https://line.me/R/ti/p/@926wbftt" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#06C755"></rect><path d="M12 5.6c-4.1 0-7.4 2.6-7.4 5.8 0 2.9 2.6 5.3 6.1 5.7.4.1.5.4.4.7l-.2 1.2c-.1.4.3.6.6.4 2.7-1.5 6.5-4.2 7.5-6.3.3-.6.4-1.1.4-1.7 0-3.2-3.3-5.8-7.4-5.8z" fill="#fff"></path></svg>LINEで<wbr>相談する</a></li>\n' +
     '          <li><a href="profile.html">プロフィール</a></li>\n' +
     '          <li><a href="privacy.html">プライバシー<wbr>ポリシー</a></li>\n' +
     '        </ul>\n' +

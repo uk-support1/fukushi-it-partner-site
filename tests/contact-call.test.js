@@ -68,11 +68,12 @@ test("担当者直通と、電話がつながったときの案内（「福祉IT
   assert.deepEqual([...tels], ["07091272425"]);
 });
 
-test("メールの欄は残り、電話のタップはGA4で計測される", () => {
+test("メール・LINEの欄は残り、電話のタップはGA4で計測される", () => {
   const contact = read("contact.html");
   const other = contact.match(/<div class="contact-other reveal">[\s\S]*?<\/div>\s*<\/div>/)[0];
-  assert.equal(textOf(other.match(/<h2[\s\S]*?<\/h2>/)[0]), "メールでのお問い合わせ");
+  assert.equal(textOf(other.match(/<h2[\s\S]*?<\/h2>/)[0]), "メール・LINEでのお問い合わせ");
   assert.match(other, /<a href="mailto:fukushi\.it\.partner@gmail\.com" class="contact-other-item">/);
+  assert.match(other, /<a href="https:\/\/line\.me\/R\/ti\/p\/@926wbftt" target="_blank" rel="noopener noreferrer" class="contact-other-item contact-other-item--line">/);
   assert.ok(!/tel:/.test(other), "no phone in the email block");
   const js = read("assets/js/main.js");
   assert.match(js, /querySelectorAll\("\.js-phone-link"\)[\s\S]*sendGaEvent\("phone_click"\)/);
