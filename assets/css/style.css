@@ -3040,6 +3040,53 @@ section {
   }
 }
 
+/* ===== フォームの確認画面（contact.html・shougai-nenkin.html） ===== */
+.form-confirm {
+  scroll-margin-top: 96px;
+}
+
+.form-confirm-title {
+  color: var(--green-900);
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  outline: none;
+}
+
+.form-confirm-lead {
+  font-size: 0.92rem;
+  margin-bottom: 20px;
+}
+
+.form-confirm-list {
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  background: var(--cream-100);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+}
+
+.form-confirm-list dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--green-900);
+}
+
+.form-confirm-list dd {
+  margin: 2px 0 16px;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.form-confirm-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.form-confirm-buttons {
+  display: grid;
+  gap: 12px;
+}
+
 /* ===== Scroll reveal ===== */
 .reveal {
   opacity: 0;

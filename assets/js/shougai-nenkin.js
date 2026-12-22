@@ -433,32 +433,39 @@
   "use strict";
   var form = document.getElementById("sn-form");
   if (!form) return;
-  var btn = form.querySelector(".sn-form-submit");
-  var err = document.getElementById("sn-form-error");
-  var ok = document.getElementById("sn-form-success");
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    err.hidden = true;
-    btn.disabled = true;
-    btn.textContent = "送信中…";
-    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
-      .then(function (r) {
-        if (!r.ok) {
-          // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
-          // （確認画面を通って届く）
-          form.submit();
-          return;
-        }
-        form.hidden = true;
-        ok.hidden = false;
-        if (typeof window.gtag === "function") window.gtag("event", "shougai_consult_submit");
-      })
-      .catch(function () {
-        err.hidden = false;
-        btn.disabled = false;
-        btn.textContent = "無料で相談する";
-      });
+  var value = function (id) {
+    return function () { return document.getElementById(id).value; };
+  };
+  // 確認画面は main.js の setupFormConfirm
+  var confirmPanel = window.setupFormConfirm(form, {
+    errorEl: document.getElementById("sn-form-error"),
+    successEl: document.getElementById("sn-form-success"),
+    fields: [
+      ["お名前", value("sn-name")],
+      ["メールアドレス", value("sn-email")],
+      ["ご相談されるのは", function () {
+        var who = form.querySelector('input[name="ご相談者"]:checked');
+        return who ? who.value : "";
+      }],
+      ["ご相談内容", value("sn-message")]
+    ],
+    onSend: function (done, fail) {
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) {
+            // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
+            // （Formspree の画面を通って届く）
+            form.submit();
+            return;
+          }
+          done();
+          if (typeof window.gtag === "function") window.gtag("event", "shougai_consult_submit");
+        })
+        .catch(fail);
+    }
   });
+  // 確認画面を開いたまま診断の結果を添えたときは、入力欄に戻して見直してもらう
+  document.getElementById("sn-result-send").addEventListener("click", confirmPanel.backToForm);
 })();
 
 /* 英字の見出し（画面に入ったら書くように表示）、スマホの追従ボタン、動きを減らす設定 */

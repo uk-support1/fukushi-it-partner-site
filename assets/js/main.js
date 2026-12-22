@@ -9,6 +9,110 @@ var SITE_CONFIG = {
   googleFormUrl: "https://forms.gle/3rC6CovbkbumCqgr9"
 };
 
+// ===== フォームの確認画面（入力 → 確認 → 送信） =====
+// contact.html と shougai-nenkin.html で使う。
+// options.fields: [見出し, 値を返す関数] の一覧 ／ options.onSend(done, fail): 送信の処理
+window.setupFormConfirm = function (form, options) {
+  var submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.textContent = "入力内容を確認する";
+
+  var panel = document.createElement("div");
+  panel.className = "form-confirm" + (options.panelClass ? " " + options.panelClass : "");
+  panel.hidden = true;
+  panel.innerHTML =
+    '<h3 class="form-confirm-title" tabindex="-1">入力内容のご確認</h3>' +
+    '<p class="form-confirm-lead">以下の内容で送信します。<wbr>よろしければ<wbr>「送信する」を<wbr>押してください。</p>' +
+    '<dl class="form-confirm-list"></dl>' +
+    '<div class="form-confirm-buttons">' +
+    '<button type="button" class="btn btn-accent form-confirm-send">送信する</button>' +
+    '<button type="button" class="btn btn-outline form-confirm-back">戻って直す</button>' +
+    "</div>";
+  form.insertAdjacentElement("afterend", panel);
+
+  var title = panel.querySelector(".form-confirm-title");
+  var list = panel.querySelector(".form-confirm-list");
+  var sendBtn = panel.querySelector(".form-confirm-send");
+  var backBtn = panel.querySelector(".form-confirm-back");
+  // 送信に失敗したときの文は、確認画面のボタンの下に出す
+  if (options.errorEl) {
+    panel.appendChild(options.errorEl);
+  }
+
+  function setSending(sending) {
+    sendBtn.disabled = sending;
+    backBtn.disabled = sending;
+    sendBtn.textContent = sending ? "送信中…" : "送信する";
+  }
+
+  function hideError() {
+    if (options.errorEl) {
+      options.errorEl.hidden = true;
+    }
+  }
+
+  // 必須の入力がそろったときだけ submit が起きる（ブラウザの入力チェック）
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    list.textContent = "";
+    options.fields.forEach(function (field) {
+      var dt = document.createElement("dt");
+      var dd = document.createElement("dd");
+      dt.textContent = field[0];
+      dd.textContent = field[1]().trim() || "（なし）";
+      list.appendChild(dt);
+      list.appendChild(dd);
+    });
+    hideError();
+    form.hidden = true;
+    panel.hidden = false;
+    panel.scrollIntoView({ block: "start" });
+    title.focus({ preventScroll: true });
+  });
+
+  function showForm() {
+    panel.hidden = true;
+    form.hidden = false;
+  }
+
+  backBtn.addEventListener("click", function () {
+    showForm();
+    form.scrollIntoView({ block: "start" });
+    submitBtn.focus({ preventScroll: true });
+  });
+
+  sendBtn.addEventListener("click", function () {
+    hideError();
+    setSending(true);
+    options.onSend(
+      function done() {
+        panel.hidden = true;
+        options.successEl.hidden = false;
+        options.successEl.scrollIntoView({ block: "center" });
+      },
+      function fail() {
+        setSending(false);
+        if (options.errorEl) {
+          options.errorEl.hidden = false;
+        }
+      }
+    );
+  });
+
+  // 送信後にブラウザの「戻る」で戻ったとき、ボタンを元に戻す
+  window.addEventListener("pageshow", function () {
+    setSending(false);
+  });
+
+  // 確認画面を開いたまま、ほかのボタンで入力内容が変わったときに、入力欄へ戻すために使う
+  return {
+    backToForm: function () {
+      if (!panel.hidden && !sendBtn.disabled) {
+        showForm();
+      }
+    }
+  };
+};
+
 document.addEventListener("DOMContentLoaded", function () {
   // ココナラリンクの一括反映
   document.querySelectorAll(".js-coconala-link").forEach(function (link) {
@@ -50,47 +154,39 @@ document.addEventListener("DOMContentLoaded", function () {
   var contactForm = document.getElementById("contact-form");
 
   if (contactForm) {
-    var contactSubmitBtn = contactForm.querySelector(".contact-form-submit");
-    var contactErrorEl = document.getElementById("contact-form-error");
-    var contactSuccessEl = document.getElementById("contact-form-success");
+    var contactValue = function (id) {
+      return function () {
+        return document.getElementById(id).value;
+      };
+    };
 
-    contactForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      if (contactErrorEl) {
-        contactErrorEl.hidden = true;
-      }
-      if (contactSubmitBtn) {
-        contactSubmitBtn.disabled = true;
-        contactSubmitBtn.textContent = "送信中…";
-      }
-
-      fetch(contactForm.action, {
-        method: "POST",
-        body: new FormData(contactForm),
-        headers: { Accept: "application/json" }
-      })
-        .then(function (response) {
-          if (!response.ok) {
-            // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
-            // （確認画面を通って届く）
-            contactForm.submit();
-            return;
-          }
-          contactForm.hidden = true;
-          if (contactSuccessEl) {
-            contactSuccessEl.hidden = false;
-          }
+    window.setupFormConfirm(contactForm, {
+      panelClass: "contact-form",
+      errorEl: document.getElementById("contact-form-error"),
+      successEl: document.getElementById("contact-form-success"),
+      fields: [
+        ["法人名・事業所名", contactValue("cf-org")],
+        ["メールアドレス", contactValue("cf-email")],
+        ["ご希望のサービス", contactValue("cf-service")],
+        ["ご相談内容", contactValue("cf-message")]
+      ],
+      onSend: function (done, fail) {
+        fetch(contactForm.action, {
+          method: "POST",
+          body: new FormData(contactForm),
+          headers: { Accept: "application/json" }
         })
-        .catch(function () {
-          if (contactErrorEl) {
-            contactErrorEl.hidden = false;
-          }
-          if (contactSubmitBtn) {
-            contactSubmitBtn.disabled = false;
-            contactSubmitBtn.textContent = "送信する";
-          }
-        });
+          .then(function (response) {
+            if (!response.ok) {
+              // Formspree の reCAPTCHA などで画面からの送信が断られたときは、通常の送信に切りかえる
+              // （Formspree の画面を通って届く）
+              contactForm.submit();
+              return;
+            }
+            done();
+          })
+          .catch(fail);
+      }
     });
   }
 
