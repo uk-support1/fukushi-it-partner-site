@@ -323,3 +323,12 @@
 - **適用日：** 2026-12-18（12/26から自動で通常に戻る。戻し方は `docs/daily-blog.md`）
 - **反映対象：** `scripts/lib/theme-campaign.js`、`scripts/daily-blog.js` ほか自動投稿のスクリプト、`docs/daily-blog.md`
 - **反映状況：** 反映済み
+
+### 2026-12-22｜お問い合わせフォームに、送信前の確認画面を付ける
+
+- **決定：** `contact.html` と `shougai-nenkin.html` のフォームを「入力 → 入力内容の確認 → 送信」の流れにする（所有者の依頼・公開の承認済み）。確認画面には「送信する」「戻って直す」を置く。
+- **理由：** 送る前に、入力した内容を見直せるようにするため。
+- **注意：** 送信先（Formspree）と届く内容は変えていない。確認画面は `assets/js/main.js` の `setupFormConfirm` で共通化した。フォームに入力欄を足すときは、確認画面の項目（`fields`）にも足す。
+- **適用日：** 2026-12-22
+- **反映対象：** `assets/js/main.js`、`assets/js/shougai-nenkin.js`、`assets/css/style.css`、`tests/form-confirm.test.js`
+- **反映状況：** 反映済み
