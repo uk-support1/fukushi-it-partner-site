@@ -9,11 +9,20 @@ const lib=require("../scripts/lib/articles");
 const campaign=CAMPAIGNS.find(c=>c.id==="shougai-nenkin-2026-12");
 const env={GEMINI_API_KEY:"test-only-not-a-real-key",GEMINI_MODEL:"gemini-3.5-flash-lite"};
 
-test("障害年金の特集は 2026-12-18〜12-25 だけ有効で、翌日から通常に戻る",()=>{
+test("障害年金の特集は 2026-12-18〜2027-01-07 だけ有効で、翌日から通常に戻る",()=>{
   assert.equal(activeCampaign("2026-12-17"),null);
   assert.equal(activeCampaign("2026-12-18").id,campaign.id);
-  assert.equal(activeCampaign("2026-12-25").id,campaign.id);
-  assert.equal(activeCampaign("2026-12-26"),null);
+  assert.equal(activeCampaign("2026-12-26").id,campaign.id);
+  assert.equal(activeCampaign("2027-01-07").id,campaign.id);
+  assert.equal(activeCampaign("2027-01-08"),null);
+});
+
+test("特集のテーマは期間の日数ぶんあり、どのテーマの出典も許可された公式サイト",()=>{
+  const days=(Date.parse(campaign.end)-Date.parse(campaign.start))/86400000+1;
+  assert.ok(campaign.topics.length>=days,`テーマ${campaign.topics.length}本 < ${days}日`);
+  assert.equal(new Set(campaign.topics.map(t=>t.title)).size,campaign.topics.length);
+  for(const t of campaign.topics){const n=nextCampaignTopic({...campaign,topics:[t]},[]);
+    assert.ok(n.sources.every(s=>safeOfficialUrl(s.url)),t.title);}
 });
 
 test("特集のテーマは公開済みのタイトルを飛ばして上から順に選び、全部書き終えたら null",()=>{

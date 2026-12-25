@@ -22,7 +22,7 @@ const DEFAULT_SOURCES = Object.freeze([
   { name: "Web集客攻略@ベリウェブチャンネル", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UC3UvN1aglIdu_Pqqu4wOKTg", priority: 3, kind: "video" },
   { name: "ウェブビジチャンネル（小規模事業者のSEO・Web集客）", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCglL7L0BuNgecHDmUMv_YjQ", priority: 3, kind: "video" }
 ]);
-const ALLOWED_HOSTS = new Set(["www.mhlw.go.jp", "www.wam.go.jp", "www.digital.go.jp", "www.cao.go.jp", "www.nenkin.go.jp", "www.youtube.com"]);
+const ALLOWED_HOSTS = new Set(["www.mhlw.go.jp", "www.wam.go.jp", "www.digital.go.jp", "www.cao.go.jp", "www.nenkin.go.jp", "www.kyoukaikenpo.or.jp", "www.youtube.com"]);
 // Hosts whose article page is a JS-rendered app, not prose: enrichCandidate()
 // would scrape UI/script noise instead of real text, so it is skipped for them.
 const NO_ENRICH_HOSTS = new Set(["www.youtube.com"]);
