@@ -2,6 +2,8 @@
  * お役立ち情報（data/blog-index.json）とホームページ作成講座（data/course-index.json）の
  * 新しい順の6件を、日付つきでフッターの上に表示する。毎日の公開で、この2つのファイルが
  * 更新されるため、ページ側の書き換えは不要（assets/js/main.js が、この JS を読み込む）。
+ * <body data-updates-category="障害年金"> のように分類を書いたページでは、代わりに、その分類の
+ * お役立ち情報だけを全部出す（特集記事の一覧。記事が増えると自動で増える）。
  * 通信に失敗したときは何も表示しない（ページの表示や操作には影響しない）。 */
 (function () {
   "use strict";
@@ -14,6 +16,7 @@
   // 独立型ページ（PHP・Ameba Ownd・補助金活用）には出さない
   if (body.classList.contains("lp-shell") || body.classList.contains("jlp-body")) return;
 
+  var category = body.getAttribute("data-updates-category") || ""; // 特集ページだけにある
   var root = new URL("../../", script.src).href; // サイトのルート（blog/ 配下のページでも同じ）
 
   function load(path, kind) {
@@ -28,6 +31,7 @@
             kind: kind,
             title: String(item.title || ""),
             date: String(item.date || ""),
+            category: String(item.category_label || ""),
             url: root + (kind === "course" ? "course/" : "blog/") + item.slug + ".html"
           };
         });
@@ -58,8 +62,8 @@
 
     var head = el("div", "latest-updates-head");
     var titleBox = el("div", "latest-updates-titlebox");
-    titleBox.appendChild(el("span", "latest-updates-badge", "毎日更新"));
-    var title = el("h2", "latest-updates-title", "お役立ち情報を更新しました");
+    titleBox.appendChild(el("span", "latest-updates-badge", category ? "全" + items.length + "本" : "毎日更新"));
+    var title = el("h2", "latest-updates-title", category ? category + "の特集記事" : "お役立ち情報を更新しました");
     title.id = "latest-updates-title";
     titleBox.appendChild(title);
     head.appendChild(titleBox);
@@ -77,9 +81,11 @@
       var t = el("time", "latest-updates-time", dot(item.date));
       t.setAttribute("datetime", item.date);
       li.appendChild(t);
-      li.appendChild(
-        el("span", "latest-updates-kind is-" + item.kind, item.kind === "course" ? "ホームページ作成講座" : "お役立ち情報")
-      );
+      if (!category) {
+        li.appendChild(
+          el("span", "latest-updates-kind is-" + item.kind, item.kind === "course" ? "ホームページ作成講座" : "お役立ち情報")
+        );
+      }
       var a = el("a", "latest-updates-link", item.title);
       a.href = item.url;
       li.appendChild(a);
@@ -87,14 +93,16 @@
     });
     section.appendChild(list);
 
-    var more = el("p", "latest-updates-more");
-    var all = el("a", null, "お役立ち情報をすべて見る →");
-    all.href = root + "blog.html";
-    var course = el("a", null, "ホームページ作成講座を見る →");
-    course.href = root + "course.html";
-    more.appendChild(all);
-    more.appendChild(course);
-    section.appendChild(more);
+    if (!category) {
+      var more = el("p", "latest-updates-more");
+      var all = el("a", null, "お役立ち情報をすべて見る →");
+      all.href = root + "blog.html";
+      var course = el("a", null, "ホームページ作成講座を見る →");
+      course.href = root + "course.html";
+      more.appendChild(all);
+      more.appendChild(course);
+      section.appendChild(more);
+    }
 
     footerBox.insertBefore(section, footerBox.firstChild);
   }
@@ -105,18 +113,23 @@
     css.href = root + "assets/css/latest-updates.css";
     document.head.appendChild(css);
 
-    Promise.all([load("data/blog-index.json", "blog"), load("data/course-index.json", "course")]).then(function (res) {
+    var sources = [load("data/blog-index.json", "blog")];
+    if (!category) sources.push(load("data/course-index.json", "course"));
+    Promise.all(sources).then(function (res) {
       var items = res[0]
-        .concat(res[1])
+        .concat(res[1] || [])
         .filter(validDate)
+        .filter(function (item) {
+          return !category || item.category === category;
+        })
         .map(function (item, index) {
           item.order = index; // 同じ日付のときは、元の並び（お役立ち情報が先）を保つ
           return item;
         })
         .sort(function (a, b) {
           return a.date < b.date ? 1 : a.date > b.date ? -1 : a.order - b.order;
-        })
-        .slice(0, MAX_ITEMS);
+        });
+      if (!category) items = items.slice(0, MAX_ITEMS);
       if (items.length) render(items);
     });
   }
