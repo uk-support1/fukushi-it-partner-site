@@ -109,10 +109,12 @@ const CAMPAIGNS = [
       "## 障害年金の簡易診断と無料相談のご案内",
       "",
       "福祉ITパートナーでは、障害年金の対象になりそうかを3分ほどで確かめられる簡易診断と、無料のご相談窓口をご用意しています。簡易診断の結果は目安で、受け取れることをお約束するものではありません。最終的な判断は、日本年金機構の審査によります。",
-      "",
+      "{{CONSULT_NOTE}}",
       `- [障害年金の簡易診断（3分・無料）](${SHOUGAI_NENKIN_PAGE}#sn-check)`,
       `- [障害年金の無料相談（制度のご案内と準備のご相談）](${SHOUGAI_NENKIN_PAGE}#sn-contact)`
     ].join("\n"),
+    // 手続きなどで困りやすい話題の記事（topics の consultNote: true）だけに入れる一文（うえはらさん 2026-12-25）
+    consultNote: "福祉ITパートナーは、これまで福祉の現場で積み重ねてきた支援の経験を還元したいという思いから、無料でご相談を承っています。ご希望があれば、おすすめの相談機関をご紹介することもできます。※ご相談が重なっている時期は、すぐに対応できないこともありますが、できる限り対応いたします。",
     articleInstructions:
       "この記事は、障害年金を知らない方・あきらめている方に向けた期間限定の特集記事です。読者は、病気や障害のある本人と家族、そして相談を受ける福祉事業所の職員です。" +
       "入力のsourceInformationは日本年金機構の公式情報の要約で、制度・条件・期限・金額などの事実はこの中にあるものだけを使います。sourceInformationにない数字、期限、手続き、例外、審査期間は書きません。金額を書くときは「令和8年4月分から」の額であることを添え、毎年見直されることを書きます。" +
@@ -175,6 +177,7 @@ const CAMPAIGNS = [
         reason: "書類の多さに圧倒されて準備が止まってしまう方が多いため",
         angle: "主な書類それぞれの役割と、誰が用意するものか、窓口（年金事務所・街角の年金相談センター・市区町村役場）の違い、準備を進める順番を説明する",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["seikyu", "guide"]
       },
       {
@@ -193,6 +196,7 @@ const CAMPAIGNS = [
         reason: "利用者や家族から相談されても、どう答えればよいか分からない職員が多いため",
         angle: "支援者が断定せずにできること（制度があることを伝える、初診日や受診歴を一緒に整理する、年金事務所などの窓口を案内する）、言わないほうがよいこと（受け取れる・受け取れないの断定）を整理する",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["guide", "kiso", "seikyu"]
       },
       {
@@ -211,6 +215,7 @@ const CAMPAIGNS = [
         reason: "窓口までの手順が分からず、最初の一歩が出ない方が多いため",
         angle: "相談を思い立ってから窓口で話すまでを、予約（インターネット・ねんきんネット・電話）、予約時に用意するもの（基礎年金番号が分かるもの）、当日の持ち物（本人確認書類）、行く前に整理しておくとよいメモ（初診日のころの病院、通院の流れ、年金の加入の状況）、本人が行けないときの委任状、の順に説明する。窓口は年金事務所・街角の年金相談センター・市区町村役場（障害基礎年金）の違いにもふれる",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["yoyaku", "guide", "seikyu"]
       },
       {
@@ -220,6 +225,7 @@ const CAMPAIGNS = [
         reason: "初診日の証明が取れないと請求できないと思い込んでいる方が多いため",
         angle: "受診状況等証明書が取れないときに使える「受診状況等証明書が添付できない申立書」、第三者証明（三親等内の親族はできない）、参考資料の具体例（診察券、領収書、健康診断の記録など）を紹介し、家の中で探してみる物のチェックリスト風に整理する。20歳前の初診日の場合の違いにも短くふれる",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["shoshinFuka", "seikyu"]
       },
       {
@@ -238,6 +244,7 @@ const CAMPAIGNS = [
         reason: "自分で書く書類の中でいちばん負担が大きく、何を書けばよいか分からない方が多いため",
         angle: "申立書の役割（本人や家族が発病から今までの様子を書く補足の資料）を説明し、時期ごとに区切って書く、通院・仕事・日常生活で困ったことを具体的に書く、診断書の内容と大きく食い違わないようにする、といった書き方のコツを、福祉事業所の職員が聞き取りを手伝うときの視点もまじえて紹介する",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["seikyu", "guideline"]
       },
       {
@@ -256,6 +263,7 @@ const CAMPAIGNS = [
         reason: "不支給の通知を受けて、そのままあきらめてしまう方がいるため",
         angle: "審査請求（決定を知った日の翌日から3か月以内、地方厚生局の社会保険審査官）と再審査請求（2か月以内、社会保険審査会）の流れを説明する。あまり知られていない話として、厚生労働省が令和7年6月に認定状況の調査報告書を公表し、日本年金機構が不支給事案を点検した結果、14,841件のうち444件（約3.0%）が支給に当たると判断されたことを紹介する。期限があるので早めに相談することを伝える。結果が変わると約束しない",
         service: "障害年金の簡易診断と無料相談",
+        consultNote: true,
         sourceKeys: ["fufuku", "tenken"]
       },
       {
@@ -332,7 +340,7 @@ function nextCampaignTopic(campaign, existingTitles = []) {
   const used = new Set(existingTitles.map(normalizeTitle));
   const entry = campaign.topics.find(item => !used.has(normalizeTitle(item.title)));
   if (!entry) return null;
-  const { sourceKeys, ...topic } = entry;
+  const { sourceKeys, consultNote, ...topic } = entry;
   return {
     topic: { ...topic, category: campaign.category },
     sources: sourceKeys.map(key => {
@@ -343,11 +351,13 @@ function nextCampaignTopic(campaign, existingTitles = []) {
   };
 }
 
-function campaignSection(id) {
+function campaignSection(id, topicTitle = null) {
   if (!id) return "";
   const campaign = campaignById(id);
   if (!campaign) throw new Error("Unknown campaign: " + id);
-  return `\n\n${campaign.guideSection}`;
+  const entry = campaign.topics.find(item => normalizeTitle(item.title) === normalizeTitle(topicTitle));
+  const note = entry && entry.consultNote && campaign.consultNote ? `\n${campaign.consultNote}\n` : "";
+  return `\n\n${campaign.guideSection.replace("{{CONSULT_NOTE}}", note)}`;
 }
 
 module.exports = { CAMPAIGNS, NENKIN_SOURCES, activeCampaign, campaignById, nextCampaignTopic, campaignSection };

@@ -78,3 +78,11 @@ test("特集なし（既定）では、期間中の日付でも通常の流れ�
     collect:async()=>{collected++;return {candidates:[]};},request:async()=>{throw new Error("stop");}}));
   assert.equal(collected,1);
 });
+
+test("無料相談の一文は、困りやすい話題の記事（consultNote）だけに入る",()=>{
+  const flagged=campaign.topics.filter(t=>t.consultNote);
+  assert.ok(flagged.length>0 && flagged.length<campaign.topics.length/2);
+  assert.ok(campaignSection(campaign.id,flagged[0].title).includes("できる限り対応いたします"));
+  assert.ok(!campaignSection(campaign.id,campaign.topics[0].title).includes("できる限り対応いたします"));
+  assert.ok(!campaignSection(campaign.id).includes("{{"));
+});
