@@ -187,8 +187,6 @@ a:hover > * > .h2-arrow-link {
   font-variant-numeric: tabular-nums;
 }
 .h2-price--consult { font-size: 0.86rem; color: var(--green-700); }
-.h2-price--light { color: #fff; }
-.h2-price--light .h2-price-num { font-size: 2.3rem; }
 
 /* ---------- お悩み ---------- */
 .h2-issue-grid {
@@ -264,37 +262,6 @@ a:hover > * > .h2-arrow-link {
 }
 .h2-col-label--after span { background: var(--orange-600); }
 
-/* 開設サポート（いちばんのおすすめ） */
-.h2-start {
-  display: flex;
-  flex-direction: column;
-  background: var(--green-900);
-  color: #fff;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: 0 14px 30px rgba(31, 77, 60, 0.18);
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-.h2-start:hover { transform: translateY(-3px); box-shadow: 0 20px 36px rgba(31, 77, 60, 0.24); }
-.h2-start-photo { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
-.h2-start-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: transform 0.8s ease; }
-.h2-start:hover .h2-start-photo img { transform: scale(1.04); }
-.h2-start-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 18px; }
-.h2-start-tag {
-  align-self: flex-start;
-  font-size: 0.7rem;
-  font-weight: 800;
-  background: var(--orange-500);
-  border-radius: 999px;
-  padding: 1px 12px;
-}
-.h2-start-title { font-size: 1.2rem; font-weight: 800; line-height: 1.45; }
-.h2-start-text { font-size: 0.84rem; line-height: 1.7; opacity: 0.92; }
-.h2-start-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-.h2-start-more { font-size: 0.85rem; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.7); white-space: nowrap; }
-.h2-price--light { color: #fff; }
-.h2-price--light .h2-price-num { font-size: 1.7rem; }
-
 /* 一覧の1行 */
 .h2-rows { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .h2-row {
@@ -321,6 +288,11 @@ a:hover > * > .h2-arrow-link {
 .h2-row-price { font-size: 0.8rem; font-weight: 700; color: var(--green-900); white-space: nowrap; text-align: right; }
 .h2-row-price .h2-price-num { font-size: 1.15rem; }
 .h2-row-price small { font-size: 0.7rem; margin-right: 2px; }
+/* 開設サポート：写真の大きさはホームページ制作のカードと同じ。背景だけ深い緑 */
+.h2-row--start, .h2-row--start:hover { background: var(--green-900); }
+.h2-row--start .h2-row-title, .h2-row--start .h2-row-price { color: #fff; }
+.h2-row--start .h2-row-text { color: rgba(255, 255, 255, 0.92); }
+.h2-row--start .h2-row-photo img { object-position: 0 50%; transform: scale(1.3); transform-origin: 12% 30%; }
 /* その他の支援：目立たせない控えめな1枚（写真なし・点線の枠） */
 .h2-row--other { grid-template-columns: minmax(0, 1fr) auto; margin-top: 4px; padding: 10px 16px; background: transparent; border: 1px dashed rgba(31, 77, 60, 0.25); }
 .h2-row--other:hover { transform: none; background: rgba(255, 255, 255, 0.6); box-shadow: none; }
@@ -858,6 +830,7 @@ a:hover > * > .h2-arrow-link {
   .h2-row--hp { grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; padding-right: 14px; }
   .h2-row--hp .h2-row-photo { width: 88px; height: 72px; }
   .h2-row--hp .h2-row-text { display: block; }
+  .h2-row--start .h2-row-new { display: block; width: fit-content; margin: 0 0 4px; }
   .h2-row--other { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
   .h2-row--other .h2-row-text { display: block; }
   .h2-value-list { gap: 10px; }
@@ -977,12 +950,6 @@ a:hover > * > .h2-arrow-link {
 .w2-model-body .badge { align-self: flex-start; }
 @media (max-width: 520px) {
   .w2-models { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* スマホでは開設サポートの写真を少し縦長にして、お二人の表情が見えるように */
-@media (max-width: 600px) {
-  .h2-start-photo { aspect-ratio: 16 / 11; }
-  .h2-start-photo img { object-position: 40% 40%; }
 }
 
 /* 流れる制作実績：正方形の画像カード＋グループ見出し */
