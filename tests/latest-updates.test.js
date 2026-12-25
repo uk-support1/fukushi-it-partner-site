@@ -11,7 +11,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\
 const { isPublicFile } = require("../scripts/prepare-pages");
 
 // ---- a tiny fake DOM, just enough to run assets/js/latest-updates.js without a browser ----
-function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false }) {
+function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, category = null }) {
   class El {
     constructor(tag) { this.tagName = tag; this.children = []; this.className = ""; this.attrs = {}; this._text = ""; this.id = ""; this.href = ""; this.rel = ""; }
     setAttribute(k, v) { this.attrs[k] = v; }
@@ -27,7 +27,7 @@ function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false }) {
   const requested = [];
   const document = {
     currentScript: { src: scriptSrc },
-    body: { classList: { contains: c => bodyClasses.includes(c) } },
+    body: { getAttribute: k => (k === "data-updates-category" ? category : null), classList: { contains: c => bodyClasses.includes(c) } },
     head,
     createElement: tag => new El(tag),
     querySelector(sel) {
@@ -97,6 +97,27 @@ test("新着欄：blog/ や course/ の中のページからでも、サイト�
     files: { "data/blog-index.json": [blog("b1", "2026-11-14", "T")], "data/course-index.json": [] }
   });
   assert.ok(env.requested.every(u => u.startsWith("https://example.test/data/")), env.requested.join(","));
+});
+
+test("特集ページ：指定した分類のお役立ち情報だけを、6件で切らずに全部、新しい順に出す", async () => {
+  const feature = Array.from({ length: 9 }, (_, i) => blog("n" + i, "2026-12-" + (18 + i), "特集" + i, { category_label: "障害年金" }));
+  const env = await run({
+    scriptSrc: "https://example.test/assets/js/latest-updates.js",
+    category: "障害年金",
+    files: {
+      "data/blog-index.json": [blog("other", "2026-12-30", "障害年金のほかの分類の記事"), ...feature],
+      "data/course-index.json": [course("c1", "2026-12-30", "講座1")]
+    }
+  });
+  const section = env.footerBox.find("latest-updates")[0];
+  assert.deepEqual(section.find("latest-updates-link").map(a => a.textContent), feature.map(a => a.title).reverse());
+  assert.equal(section.find("latest-updates-title")[0].textContent, "障害年金の特集記事");
+  assert.equal(section.find("latest-updates-badge")[0].textContent, "全9本");
+  assert.equal(section.find("latest-updates-kind").length, 0);
+  assert.equal(section.find("latest-updates-more").length, 0);
+  // 障害年金ページの指定と、記事データの分類名が一致している
+  const category = read("shougai-nenkin.html").match(/<body[^>]* data-updates-category="([^"]+)"/)[1];
+  assert.ok(JSON.parse(read("data/blog-index.json")).some(item => item.category_label === category));
 });
 
 test("新着欄：片方のデータが取れなくても、取れた分を出す。両方失敗したら何も出さない", async () => {
