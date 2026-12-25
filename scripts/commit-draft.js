@@ -85,7 +85,7 @@ function validateDraft(result, repoRoot, runGit) {
   catch { fail("DRAFT_MARKDOWN_INVALID"); }
   const savedInlineImage = typeof result.draft.metadata?.inline_image === "string"
     ? { image: result.draft.metadata.inline_image, category: result.draft.metadata.inline_image_category } : null;
-  const expectedBody = `${insertInlineImage(String(result.article.bodyMarkdown || ""), savedInlineImage)}${articleTrailer(result.sources, result.campaign)}`.trim();
+  const expectedBody = `${insertInlineImage(String(result.article.bodyMarkdown || ""), savedInlineImage)}${articleTrailer(result.sources, result.campaign, result.topic && result.topic.title)}`.trim();
   if (parsed.data.published !== false || parsed.data.slug !== result.draft.slug ||
       parsed.data.title !== result.article.title || parsed.data.description !== result.article.description ||
       parsed.data.category_label !== result.topic.category || parsed.body.trim() !== expectedBody) {

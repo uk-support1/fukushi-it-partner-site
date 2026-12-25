@@ -196,8 +196,8 @@ function sourceSection(sources = []) {
 }
 
 // 本文のあとにコードが付け足す部分。テーマ特集の期間中は、特集のご案内（リンク付き）を出典の前に入れる。
-function articleTrailer(sources = [], campaignId = null) {
-  return `${campaignSection(campaignId)}${sourceSection(sources)}`;
+function articleTrailer(sources = [], campaignId = null, topicTitle = null) {
+  return `${campaignSection(campaignId, topicTitle)}${sourceSection(sources)}`;
 }
 
 function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageOptions, campaignId = null } = {}) {
@@ -236,7 +236,7 @@ function buildArticleMarkdown({ article, topic, date, slug, sources = [], imageO
     ...(campaign ? { campaign: campaign.id, cta_heading: campaign.cta.heading,
       cta_button_text: campaign.cta.buttonText, cta_url: campaign.cta.url } : {})
   };
-  const markdown = `---\n${YAML.stringify(metadata).trimEnd()}\n---\n\n${insertInlineImage(cleanArticle.bodyMarkdown, inline)}${articleTrailer(sources, campaignId)}\n`;
+  const markdown = `---\n${YAML.stringify(metadata).trimEnd()}\n---\n\n${insertInlineImage(cleanArticle.bodyMarkdown, inline)}${articleTrailer(sources, campaignId, topic.title)}\n`;
   const parsed = lib.parseFrontmatter(markdown);
   if (parsed.data.slug !== slug || parsed.data.published !== false || !parsed.body.trim()) {
     fail("INVALID_ARTICLE_MARKDOWN");

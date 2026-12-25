@@ -93,7 +93,7 @@ function publishMarkdown(articlePath, daily) {
   let parsed;
   try { parsed = lib.parseFrontmatter(raw); }
   catch { fail("PUBLICATION_MARKDOWN_INVALID"); }
-  const expectedBody = `${String(daily.article.bodyMarkdown || "").trim()}${articleTrailer(daily.sources, daily.campaign)}`.trim();
+  const expectedBody = `${String(daily.article.bodyMarkdown || "").trim()}${articleTrailer(daily.sources, daily.campaign, daily.topic && daily.topic.title)}`.trim();
   // Inline illustrations are selected locally while the draft is saved. They
   // are presentation metadata, so validate the authored body after removing
   // that one generated line instead of rejecting an otherwise intact draft.
