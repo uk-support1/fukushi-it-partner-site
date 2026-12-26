@@ -7,8 +7,8 @@
  * - 表示速度は PageSpeed Insights で測る（スクリプト プロパティ PSI_KEY があるときだけ）
  */
 var SHEET = '診断履歴';
-var HEADERS = ['日時', '診断ID', '調べたサイト', '総合点', '評価', '各軸の点数', 'いちばんの課題', '相談ボタン', '相談フォーム送信', '端末', '状況'];
-var COL = { total: 4, grade: 5, axes: 6, issue: 7, click: 8, sent: 9, state: 11 };
+var HEADERS = ['日時', '診断ID', '調べたサイト', '総合点', '評価', '各軸の点数', 'いちばんの課題', '見せた提案', '相談ボタン', 'メール申し込み', '端末', '状況'];
+var COL = { total: 4, grade: 5, axes: 6, issue: 7, offer: 8, click: 9, sent: 10, state: 12 };
 var MAX_HTML = 1500000;   // 1ページで受け取る文字数の上限
 var MAX_PER_HOUR = 150;   // 全体で1時間に受け付ける診断の上限（いたずら対策）
 
@@ -31,7 +31,7 @@ function setup() {
     var sum = book.insertSheet('集計');
     var from = 'DATE(YEAR(TODAY()),MONTH(TODAY()),1)';
     var rows = [['', '今月', '全期間']];
-    [['診断された件数', '!C:C,"http*"'], ['相談ボタンが押された件数', '!H:H,"○"'], ['相談フォームが送信された件数', '!I:I,"○"']].forEach(function (r) {
+    [['診断された件数', '!C:C,"http*"'], ['相談ボタンが押された件数', '!I:I,"○"'], ['メールで申し込まれた件数', '!J:J,"○"']].forEach(function (r) {
       var condition = "'" + SHEET + "'" + r[1];
       rows.push([r[0], '=COUNTIFS(' + condition + ",'" + SHEET + "'!A:A,\">=\"&" + from + ')', '=COUNTIFS(' + condition + ')']);
     });
@@ -64,7 +64,7 @@ function start(req) {
   limit();
   var id = Utilities.getUuid();
   var sheet = logSheet();
-  sheet.appendRow([new Date(), id, cell(url, 500), '', '', '', '', '', '', req.mobile ? 'スマホ' : 'パソコン', '診断中']);
+  sheet.appendRow([new Date(), id, cell(url, 500), '', '', '', '', '', '', '', req.mobile ? 'スマホ' : 'パソコン', '診断中']);
   var top;
   try {
     top = follow(url);
@@ -154,7 +154,7 @@ function speed(req) {
   return { ok: true, psi: results[0] ? { mobile: results[0], desktop: results[1] } : null };
 }
 
-/* ---------- 4. 結果・相談ボタン・相談送信を、同じ行に書き足す ---------- */
+/* ---------- 4. 結果・相談ボタン・メール申し込みを、同じ行に書き足す ---------- */
 function record(req) {
   var sheet = logSheet();
   var done = update(req.id, function (row) {
@@ -162,12 +162,12 @@ function record(req) {
       var axes = (req.axes || []).slice(0, 8).map(function (a) {
         return String(a.name).slice(0, 12) + (typeof a.score === 'number' ? Math.round(a.score) : '－');
       }).join(' / ');
-      sheet.getRange(row, COL.total, 1, 4).setValues([[Math.round(Number(req.total)) || 0, cell(req.grade, 2), cell(axes, 200), cell(req.issue, 80)]]);
+      sheet.getRange(row, COL.total, 1, 5).setValues([[Math.round(Number(req.total)) || 0, cell(req.grade, 2), cell(axes, 200), cell(req.issue, 80), cell(req.offer, 80)]]);
       sheet.getRange(row, COL.state).setValue('診断完了');
     } else if (req.type === 'click') {
       sheet.getRange(row, COL.click).setValue('○');
     } else if (req.type === 'sent') {
-      sheet.getRange(row, COL.click, 1, 2).setValues([['○', '○']]);
+      sheet.getRange(row, COL.sent).setValue('○');
     }
   });
   return { ok: done };

@@ -1,4 +1,4 @@
-/* ホームページ無料診断（homepage-check.html）。相談フォームの見た目は shougai-nenkin.css の sn-form を共用 */
+/* ホームページ無料診断（homepage-check.html） */
 .hc-page { background: var(--white); }
 .hc-page [hidden] { display: none !important; }
 .hc-page section, #hc-result { scroll-margin-top: 84px; }
@@ -120,17 +120,40 @@
 .hc-action-name { font-weight: 800; }
 .hc-action-axis { font-size: 0.8rem; font-weight: 500; color: var(--text-600); margin-left: 10px; }
 
-.hc-cta { background: var(--green-900); color: #fff; border-radius: var(--radius-lg); padding: 28px 32px; display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 22px; margin-bottom: 56px; }
-.hc-cta img { width: 92px; height: 92px; }
-.hc-cta h3 { font-size: 1.3rem; line-height: 1.5; }
-.hc-cta p { line-height: 1.8; color: #e4efe9; }
-.hc-contact { background: var(--cream-100); padding: 64px 0 72px; }
+.hc-small { font-size: 0.8rem; color: var(--text-600); line-height: 1.7; margin-top: 14px; }
+
+/* ---------- いちばん直したいところ ---------- */
+.hc-offer { background: var(--green-900); color: #fff; padding: 56px 0; }
+.hc-offer-inner { display: grid; grid-template-columns: 1fr 420px; gap: 44px; align-items: center; }
+.hc-offer h2 { font-size: 1.15rem; line-height: 1.6; margin-bottom: 16px; }
+.hc-offer h2 strong { display: block; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem); line-height: 1.4; font-weight: 800; }
+.hc-offer-copy p { line-height: 1.9; margin-bottom: 6px; }
+.hc-offer-copy .hc-offer-after { display: inline-block; margin: 12px 0 0; padding: 8px 16px; border: 2px solid #7fae98; border-radius: var(--radius-sm); font-weight: 700; }
+.hc-offer-box { background: #fff; color: var(--text-900); border-radius: var(--radius-lg); padding: 26px 28px; }
+.hc-price { border-bottom: 1px solid var(--border-soft); padding-bottom: 16px; margin-bottom: 16px; }
+.hc-price-label { font-weight: 700; line-height: 1.4; }
+.hc-price-value { font-size: 3.2rem; font-weight: 800; line-height: 1.25; color: #a65118; }
+.hc-price-note { font-size: 0.8rem; line-height: 1.7; color: var(--text-600); }
+.hc-mail-lead { font-weight: 700; line-height: 1.7; margin-bottom: 14px; }
+.hc-mail label { display: block; font-weight: 700; margin-bottom: 4px; }
+.hc-mail input[type="email"] { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid #a9c4b6; border-radius: var(--radius-sm); }
+.hc-mail input:focus-visible { outline: 3px solid var(--orange-500); outline-offset: 1px; }
+.hc-mail .hc-agree { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-weight: 500; font-size: 0.88rem; line-height: 1.6; margin: 12px 0 16px; }
+.hc-agree input { width: 20px; height: 20px; margin-top: 2px; }
+.hc-agree a, .hc-talk a { color: var(--green-700); text-decoration: underline; }
+.hc-mail .btn { width: 100%; }
+.hc-mail .hc-error { margin: 12px 0 0; }
+.hc-mail-done { text-align: center; line-height: 1.8; }
+.hc-mail-done:focus { outline: none; }
+.hc-mail-done img { margin: 0 auto; }
+.hc-talk { text-align: center; padding: 26px 24px 40px; line-height: 1.8; }
+.hc-switch { border: 0; background: var(--orange-100); padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
+.hc-switch label { font-weight: 700; display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
+.hc-switch input { width: 20px; height: 20px; }
 
 @media (max-width: 900px) {
   .hc-axes, .hc-about dl { grid-template-columns: repeat(2, 1fr); }
-  .hc-cta { grid-template-columns: 72px 1fr; }
-  .hc-cta img { width: 72px; height: 72px; }
-  .hc-cta .btn { grid-column: 1 / -1; }
+  .hc-offer-inner { grid-template-columns: 1fr; gap: 26px; }
 }
 @media (max-width: 700px) {
   .hc-overview { grid-template-columns: 1fr; padding: 22px 12px; }
@@ -142,7 +165,8 @@
   .hc-detail { padding: 18px 14px 6px; }
   .hc-check { grid-template-columns: 28px 1fr; }
   .hc-level, .hc-action-axis { display: block; margin-left: 0; }
-  .hc-cta { padding: 22px 18px; }
+  .hc-offer { padding: 40px 0; }
+  .hc-offer-box { padding: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .hc-page * { transition: none !important; } }
 
@@ -152,7 +176,7 @@
   .hc-print-brand { font-weight: 800; color: var(--green-700); }
   #hc-print-details h3 { color: var(--green-900); font-size: 1.05rem; margin: 22px 0 4px; break-after: avoid; }
   .hc-check { padding: 7px 0; font-size: 0.86rem; break-inside: avoid; }
-  .site-header, .site-footer, .hc-tools, .hc-contact, .hc-cta, .hc-start, .hc-about, #hc-actions-more, .hc-detail { display: none !important; }
+  .site-header, .site-footer, .hc-tools, .hc-offer, .hc-talk, .hc-start, .hc-about, #hc-actions-more, .hc-detail { display: none !important; }
   .hc-page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .hc-overview { grid-template-columns: 220px 1fr; }
   .hc-axes { grid-template-columns: repeat(4, 1fr); }

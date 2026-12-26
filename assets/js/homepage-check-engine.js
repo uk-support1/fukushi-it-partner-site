@@ -185,6 +185,46 @@
     return list;
   }
 
+  function scoreOf(checks) {
+    var got = 0;
+    var max = 0;
+    checks.forEach(function (c) { got += WEIGHT[c.level] * POINT[c.status]; max += WEIGHT[c.level]; });
+    return max ? Math.round((got / max) * 100) : null;
+  }
+
+  function average(axes) {
+    var scores = axes.map(function (a) { return a.score; }).filter(function (s) { return s !== null; });
+    return Math.round(scores.reduce(function (sum, s) { return sum + s; }, 0) / scores.length);
+  }
+
+  // いちばん点数を落としている「直すところ」を1つ選び、直したあとの点数の見込みも出す
+  // 表示速度は、直してみるまで点数が読めないので、見込みを出さない（after は null）
+  function pickOffer(result, offers) {
+    var best = null;
+    offers.forEach(function (offer) {
+      var fixes = [];
+      result.axes.forEach(function (a) {
+        a.checks.forEach(function (c) {
+          if ((c.status === "warn" || c.status === "ng") && offer.checks.indexOf(c.name) !== -1) fixes.push(c);
+        });
+      });
+      var lost = fixes.reduce(function (sum, c) { return sum + WEIGHT[c.level] * (1 - POINT[c.status]); }, 0);
+      if (lost > 0 && (!best || lost > best.lost)) best = { offer: offer, fixes: fixes, lost: lost };
+    });
+    if (!best) return null;
+    best.after = best.offer.id === "speed" ? null : average(result.axes.map(function (a) {
+      if (!a.checks.some(function (c) { return best.fixes.indexOf(c) !== -1; })) return a;
+      return { score: scoreOf(a.checks.map(function (c) { return best.fixes.indexOf(c) === -1 ? c : { level: c.level, status: "ok" }; })) };
+    }));
+    // 一覧でも、選んだところの項目を先頭に並べる（いちばん直したいところと、一覧の1番目が食いちがわないように）
+    if (result.actions) {
+      var first = best.fixes.map(function (c) { return c.name; });
+      result.actions = result.actions.filter(function (x) { return first.indexOf(x.name) !== -1; })
+        .concat(result.actions.filter(function (x) { return first.indexOf(x.name) === -1; }));
+    }
+    return best;
+  }
+
   function analyze(input) {
     var doc = parse(input.html);
     var url = new URL(input.url);
@@ -384,10 +424,7 @@
     checks.speed.forEach(function (c) { if (c.status === "ok") c.fix = ""; });
 
     var axes = AXES.map(function (a) {
-      var got = 0;
-      var max = 0;
-      checks[a.id].forEach(function (c) { got += WEIGHT[c.level] * POINT[c.status]; max += WEIGHT[c.level]; });
-      var score = max ? Math.round((got / max) * 100) : null;
+      var score = scoreOf(checks[a.id]);
       // 表示速度は、PageSpeed が出した点数（スマホを重めに）をそのまま使う
       if (a.id === "speed" && score !== null) {
         var psi = input.psi;
@@ -397,7 +434,7 @@
         grade: score === null ? "－" : gradeOf(score).grade, label: score === null ? "未計測" : gradeOf(score).label, checks: checks[a.id] };
     });
     var scored = axes.filter(function (a) { return a.score !== null; });
-    var total = Math.round(scored.reduce(function (sum, a) { return sum + a.score; }, 0) / scored.length);
+    var total = average(axes);
     var actions = [];
     axes.forEach(function (a) {
       a.checks.forEach(function (c) {
@@ -415,5 +452,5 @@
     };
   }
 
-  window.HomepageCheckEngine = { analyze: analyze, pickPages: pickPages, isBlocked: isBlocked, AXES: AXES };
+  window.HomepageCheckEngine = { analyze: analyze, pickPages: pickPages, pickOffer: pickOffer, isBlocked: isBlocked, AXES: AXES };
 })();

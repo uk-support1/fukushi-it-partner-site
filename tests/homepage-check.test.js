@@ -11,7 +11,30 @@ const gas = vm.createContext({});
 vm.runInContext(read("docs/homepage-check/Code.gs"), gas);
 const browser = vm.createContext({ window: {} });
 vm.runInContext(read("assets/js/homepage-check-engine.js"), browser);
-const { isBlocked } = browser.window.HomepageCheckEngine;
+vm.runInContext(read("assets/js/homepage-check-offers.js"), browser);
+const { isBlocked, pickOffer } = browser.window.HomepageCheckEngine;
+const offers = browser.window.HOMEPAGE_CHECK_OFFERS;
+
+test("直すところの項目名は採点の項目名と同じで、重なりがない", () => {
+  const engine = read("assets/js/homepage-check-engine.js");
+  const names = offers.flatMap(offer => [...offer.checks]);
+  for (const name of names) assert.ok(engine.includes('"' + name + '"'), name);
+  assert.equal(new Set(names).size, names.length);
+});
+
+test("いちばん点数を落としているところを1つ選び、直したあとの見込みを出す", () => {
+  const axis = (id, score, checks) => ({ id, score, checks });
+  const check = (name, level, status) => ({ name, level, status });
+  const result = { axes: [
+    axis("sns", 0, [check("共有されたときの写真", "high", "ng"), check("共有されたときの題名", "high", "ng")]),
+    axis("trust", 50, [check("個人情報の取り扱い", "high", "ng"), check("問い合わせの入り口", "high", "ok")]),
+    axis("speed", null, [])
+  ] };
+  const best = pickOffer(result, offers);
+  assert.equal(best.offer.id, "sns");
+  assert.equal(best.after, 75);
+  assert.equal(pickOffer({ axes: [axis("sns", 100, [check("共有されたときの写真", "high", "ok")])] }, offers), null);
+});
 
 test("一般に公開されているサイトのURLだけを受け付ける", () => {
   for (const url of ["https://example.com", "http://www.example.co.jp/a/?b=1", "https://xn--eckwd4c7c.xn--zckzah.jp/"]) assert.equal(gas.safeUrl(url), url);

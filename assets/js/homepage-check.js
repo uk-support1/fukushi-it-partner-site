@@ -147,6 +147,7 @@
       }
       current = { id: got.id, input: got.input, result: result, selected: "seo" };
       show("hc-result");
+      resetMail();
       render(!samples);
       $("hc-result").scrollIntoView({ block: "start" });
       $("hc-result-title").focus({ preventScroll: true });
@@ -166,7 +167,7 @@
   }
   function saveResult() {
     var r = current.result;
-    record("result", { total: r.total, grade: r.grade, issue: r.actions[0] ? r.actions[0].name : "",
+    record("result", { total: r.total, grade: r.grade, issue: r.actions[0] ? r.actions[0].name : "", offer: offerLabel(),
       axes: r.axes.map(function (a) { return { name: a.name, score: a.score }; }) });
   }
 
@@ -188,6 +189,7 @@
     renderRadar(r);
     renderAxes(r, measuring);
     renderDetail(measuring);
+    renderOffer();
     renderActions(r);
     renderPrintDetails(r);
   }
@@ -329,38 +331,81 @@
     window.print();
   });
 
-  // 結果を相談フォームに添える
+  /* ---------- いちばん直したいところと、メールアドレスだけの申し込み ---------- */
+  function yen(price) { return price.toLocaleString("ja-JP") + "円"; }
+
+  function renderOffer() {
+    var r = current.result;
+    var best = Engine.pickOffer(r, window.HOMEPAGE_CHECK_OFFERS);
+    current.offer = best;
+    $("hc-offer").hidden = !best;
+    if (!best) return;
+    var offer = best.offer;
+    var priced = $("hc-offer").dataset.price === "on";
+    $("hc-offer-name").textContent = offer.title;
+    $("hc-offer-work").textContent = offer.work;
+    $("hc-offer-good").textContent = offer.good;
+    $("hc-offer-after").hidden = best.after === null || best.after <= r.total;
+    $("hc-offer-after").textContent = "診断の点数の見込み：" + r.total + "点 → " + best.after + "点";
+    $("hc-price").hidden = !priced;
+    $("hc-price-value").textContent = offer.price ? yen(offer.price) : "お見積もり";
+    $("hc-price-note").textContent = offer.price
+      ? "原則この金額で対応します。表示価格がお支払いの総額です。消費税はかかりません。サイトの作りによってできない場合は、料金をいただく前にお伝えします。"
+      : "今の作りを確認してから、金額をお伝えします。お見積もりは無料です。";
+    $("hc-mail-lead").textContent = priced && offer.price
+      ? "メールアドレスだけで申し込めます。作業の前に内容を確認するので、この時点で料金はかかりません。"
+      : "メールアドレスだけで、くわしい診断と改善のご提案を無料でお送りします。";
+    $("hc-mail-send").textContent = priced && offer.price ? yen(offer.price) + "で直したい" : "無料で提案を受け取る";
+    $("hc-field-id").value = current.id;
+    $("hc-field-summary").value = summary();
+  }
+
+  function offerLabel() {
+    var best = current.offer;
+    if (!best) return "";
+    return best.offer.title + ($("hc-offer").dataset.price !== "on" ? "（金額なし）" : best.offer.price ? "（" + yen(best.offer.price) + "）" : "（お見積もり）");
+  }
+
   function summary() {
     var r = current.result;
-    return "【ホームページ診断の結果】\n" + r.url + "\n総合 " + r.total + "点（" + r.grade + "）\n" +
-      r.axes.map(function (a) { return "・" + a.name + "：" + (a.score === null ? "未計測" : a.score + "点"); }).join("\n") + "\n\n";
+    return r.url + " ／ 総合 " + r.total + "点（" + r.grade + "） ／ " +
+      r.axes.map(function (a) { return a.name + " " + (a.score === null ? "未計測" : a.score + "点"); }).join("、") + " ／ 見せた提案：" + offerLabel();
   }
+
   $("hc-consult").addEventListener("click", function () {
-    var message = $("hc-message");
-    message.value = summary() + message.value.replace(/^【ホームページ診断の結果】[\s\S]*?\n\n/, "");
-    $("hc-field-id").value = current.id;
-    if (confirmPanel) confirmPanel.backToForm();
     record("click");
     track("homepage_check_to_consult");
   });
 
-  var consult = $("hc-consult-form");
-  var value = function (id) { return function () { return $(id).value; }; };
-  var confirmPanel = window.setupFormConfirm && window.setupFormConfirm(consult, {
-    errorEl: $("hc-form-error"),
-    successEl: $("hc-form-success"),
-    fields: [["お名前", value("hc-person")], ["メールアドレス", value("hc-email")], ["ご相談内容", value("hc-message")]],
-    onSend: function (done, fail) {
-      if (samples) { done(); return; }
-      fetch(consult.action, { method: "POST", body: new FormData(consult), headers: { Accept: "application/json" } })
-        .then(function (r) {
-          if (!r.ok) { consult.submit(); return; } // 画面からの送信が断られたときは、通常の送信に切りかえる
-          done();
-          record("sent");
-          track("homepage_check_consult_submit");
-        })
-        .catch(fail);
-    }
+  var mail = $("hc-mail-form");
+  function resetMail() {
+    mail.hidden = false;
+    $("hc-mail-done").hidden = true;
+    $("hc-mail-error").hidden = true;
+  }
+  mail.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var send = $("hc-mail-send");
+    var finish = function () {
+      send.disabled = false;
+      mail.hidden = true;
+      $("hc-mail-done").hidden = false;
+      $("hc-mail-done").focus();
+    };
+    if (samples) { finish(); return; }
+    send.disabled = true;
+    $("hc-mail-error").hidden = true;
+    fetch(mail.action, { method: "POST", body: new FormData(mail), headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) { mail.submit(); return; } // 画面からの送信が断られたときは、通常の送信に切りかえる
+        finish();
+        record("sent");
+        track("homepage_check_mail_submit");
+      })
+      .catch(function () {
+        send.disabled = false;
+        $("hc-mail-error").hidden = false;
+      });
   });
 
   if (samples) {
@@ -371,6 +416,12 @@
       button.append(el("small", "", s.url.replace(/^https:\/\/|\/$/g, "")));
       button.addEventListener("click", function () { $("hc-url").value = s.url; start(s.url); });
       box.append(button);
+    });
+    // 見本では、金額あり・なしを切りかえて見くらべられる
+    $("hc-switch").hidden = false;
+    $("hc-switch").addEventListener("change", function (e) {
+      $("hc-offer").dataset.price = e.target.value;
+      renderOffer();
     });
     $("hc-samples-wrap").hidden = false;
     $("hc-print").hidden = true;

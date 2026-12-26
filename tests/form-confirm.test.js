@@ -20,8 +20,8 @@ test("確認画面に「送信する」「戻って直す」があり、送信�
   assert.match(helper, /dd\.textContent = /);
 });
 
-test("相談フォームの、見える入力欄がすべて確認画面に出る", () => {
-  for (const [page, formId, js] of [["contact.html", "contact-form", main], ["shougai-nenkin.html", "sn-form", nenkin], ["homepage-check.html", "hc-consult-form", read("assets/js/homepage-check.js")]]) {
+test("2つのフォームの、見える入力欄がすべて確認画面に出る", () => {
+  for (const [page, formId, js] of [["contact.html", "contact-form", main], ["shougai-nenkin.html", "sn-form", nenkin]]) {
     const form = read(page).match(new RegExp('<form [^>]*id="' + formId + '"[\\s\\S]*?</form>'))[0];
     const ids = [...form.matchAll(/<(?:input type="(?:text|email)"|select|textarea) id="([^"]+)"/g)].map(match => match[1]);
     assert.ok(ids.length >= 3, page + " fields: " + ids);
