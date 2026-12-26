@@ -116,7 +116,7 @@
       return { id: "", input: sample };
     }
     if (!ENDPOINT) throw failWith("closed");
-    var top = await call({ action: "start", url: url, name: $("hc-name").value.trim(), mobile: window.innerWidth < 768 }, 90000);
+    var top = await call({ action: "start", url: url, mobile: window.innerWidth < 768 }, 90000);
     if (mine !== run) return null;
     setStep(1);
     var urls = Engine.pickPages(top.html, top.url);

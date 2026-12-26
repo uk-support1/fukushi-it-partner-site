@@ -21,7 +21,7 @@ test("一般に公開されているサイトのURLだけを受け付ける", ()
   }
 });
 
-test("事業所名などの入力が、スプレッドシートの数式として動かない", () => {
+test("入力された文字が、スプレッドシートの数式として動かない", () => {
   for (const text of ["=1+1", "+1", "-1", "@x"]) assert.equal(gas.cell(text, 80), "'" + text);
   assert.equal(gas.cell("就労支援\nセンター", 80), "就労支援 センター");
   assert.equal(gas.cell("あ".repeat(100), 80).length, 80);

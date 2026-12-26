@@ -11,7 +11,6 @@
 .hc-start-lead { line-height: 1.9; margin-bottom: 26px; color: #e4efe9; }
 .hc-form { background: #fff; color: var(--text-900); border-radius: var(--radius-lg); padding: 26px 28px; }
 .hc-form label { display: block; font-weight: 700; margin-bottom: 6px; }
-.hc-form label small { font-weight: 500; color: var(--text-600); }
 .hc-form input {
   width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; margin-bottom: 16px;
   border: 2px solid #a9c4b6; border-radius: var(--radius-sm); background: #fff; color: var(--text-900);
