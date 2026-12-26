@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 受付を始めるまでは検索に出さない。始めるときに、この行を外して STATIC_PAGES（scripts/generate-blog.js）とフッターに追加する -->
+<meta name="robots" content="noindex">
+<title>ホームページ無料診断｜URLを入れるだけ・8つの軸で点数化｜福祉ITパートナー</title>
+<meta name="description" content="福祉事業所・団体のホームページを、URLを入れるだけで無料診断。検索、地図、AI検索、SNS共有、信頼、表示速度など8つの軸を点数にして、直すところをやさしい言葉でお伝えします。">
+<link rel="canonical" href="https://fukushi-it-partner.com/homepage-check.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="ホームページ無料診断｜URLを入れるだけ・8つの軸で点数化｜福祉ITパートナー">
+<meta property="og:description" content="福祉事業所・団体のホームページを、URLを入れるだけで無料診断。検索、地図、AI検索、SNS共有、信頼、表示速度など8つの軸を点数にして、直すところをやさしい言葉でお伝えします。">
+<meta property="og:url" content="https://fukushi-it-partner.com/homepage-check.html">
+<meta property="og:site_name" content="福祉ITパートナー">
+<meta property="og:image" content="https://fukushi-it-partner.com/assets/images/startup/hero-consultation.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/shougai-nenkin.css">
+<link rel="stylesheet" href="assets/css/homepage-check.css">
+<script src="assets/js/ga4.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-bar">
+    <a href="index.html" class="brand">
+      <img src="assets/images/logo-full.png" alt="福祉ITパートナー" class="brand-logo brand-logo--full" width="900" height="174">
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">HOME</a></li>
+        <li><a href="homepage-plan.html">料金プラン</a></li>
+        <li><a href="works.html">制作実績</a></li>
+        <li><a href="flow.html">制作までの流れ</a></li>
+        <li><a href="blog.html">お役立ち情報</a></li>
+        <li><a href="profile.html">プロフィール</a></li>
+        <li><a href="contact.html">お問い合わせ</a></li>
+        <li class="nav-cta-mobile">
+          <a href="#hc-contact" class="btn btn-primary js-consult-link">無料相談はこちら</a>
+        </li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a href="#hc-contact" class="btn btn-primary js-consult-link">無料相談はこちら</a>
+    </div>
+    <button type="button" class="nav-toggle" aria-label="メニューを開く" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="hc-page">
+
+  <section class="hc-start" id="hc-start">
+    <div class="container hc-start-inner">
+      <h1>そのホームページ、<br><span class="no-break">見つけて<wbr>もらえて<wbr>いますか？</span></h1>
+      <p class="hc-start-lead">URLを入れるだけで、8つの軸を点数にします。<wbr>直すところも、やさしい言葉でお伝えします。<wbr>無料、登録なしで使えます。</p>
+      <form class="hc-form" id="hc-form" novalidate>
+        <p class="hc-error" id="hc-error" role="alert" hidden></p>
+        <label for="hc-url">ホームページのURL</label>
+        <input type="text" id="hc-url" name="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://example.com" required>
+        <label for="hc-name">事業所名 <small>（書かなくても診断できます）</small></label>
+        <input type="text" id="hc-name" name="organization" autocomplete="organization" maxlength="80">
+        <button type="submit" class="btn btn-accent">無料で診断する</button>
+        <p class="hc-form-note">入力されたURL・事業所名と、診断の日時・結果を記録し、サービスの改善とご相談への対応に使います。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+      </form>
+      <div class="hc-samples" id="hc-samples-wrap" hidden>
+        <p>見本：押すと診断が始まります</p>
+        <div id="hc-samples"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hc-about" id="hc-about">
+    <div class="container">
+      <h2>診断する8つの軸</h2>
+      <dl>
+        <div><dt>検索<small>SEO</small></dt><dd>Google検索で見つけてもらう準備</dd></div>
+        <div><dt>地図・地域<small>MEO</small></dt><dd>近くの方に見つけてもらう準備</dd></div>
+        <div><dt>AI検索<small>AIO / LLMO</small></dt><dd>ChatGPTなどに紹介してもらう準備</dd></div>
+        <div><dt>SNS共有<small>OGP</small></dt><dd>LINEやSNSで送られたときの見え方</dd></div>
+        <div><dt>信頼<small>E-E-A-T</small></dt><dd>安心して問い合わせできる情報</dd></div>
+        <div><dt>基本の作り<small>技術品質</small></dt><dd>スマホ対応や安全な通信</dd></div>
+        <div><dt>連絡先の統一<small>NAP</small></dt><dd>名前・住所・電話番号のそろい方</dd></div>
+        <div><dt>表示速度<small>PageSpeed</small></dt><dd>ページが開くまでの速さ</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="hc-progress" id="hc-progress" hidden>
+    <div class="container hc-progress-inner">
+      <img src="assets/images/buhio/motion/thinking.webp" alt="" width="96" height="96">
+      <h2 role="status">ホームページを調べています</h2>
+      <p class="hc-url" id="hc-progress-url"></p>
+      <div class="hc-bar" aria-hidden="true"><span id="hc-bar"></span></div>
+      <ul class="hc-steps" id="hc-steps"></ul>
+      <button type="button" class="hc-link" id="hc-cancel">やめる</button>
+    </div>
+  </section>
+
+  <div id="hc-result" hidden>
+    <section class="hc-result" aria-labelledby="hc-result-title">
+      <div class="container">
+        <p class="hc-print-only hc-print-brand">福祉ITパートナー｜ホームページ無料診断</p>
+        <div class="hc-result-head">
+          <div>
+            <h2 id="hc-result-title" tabindex="-1">診断の結果</h2>
+            <p class="hc-url" id="hc-result-url"></p>
+            <p class="hc-result-date" id="hc-result-date"></p>
+          </div>
+          <div class="hc-tools">
+            <button type="button" class="btn btn-primary" id="hc-print">PDFで保存</button>
+            <button type="button" class="btn btn-outline" id="hc-again">別のサイトを診断</button>
+          </div>
+        </div>
+        <p class="hc-note" id="hc-script-note" hidden>このサイトは、開いたあとに内容を組み立てる作りか、画面を分けて表示する作りのようです。文章を十分に読み取れず、実際より低い点数になっている場合があります。</p>
+        <div class="hc-overview">
+          <div class="hc-score">
+            <div class="hc-ring-wrap">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="hc-ring-track" cx="60" cy="60" r="52"/><circle class="hc-ring-value" id="hc-ring" cx="60" cy="60" r="52" stroke-dasharray="0 326.73"/></svg>
+              <div class="hc-ring-text"><b id="hc-total"></b><span>100点中</span></div>
+            </div>
+            <p class="hc-grade-line"><span class="hc-badge hc-badge--big" id="hc-grade"></span><span id="hc-grade-label"></span></p>
+            <p class="hc-average" id="hc-average" aria-live="polite"></p>
+          </div>
+          <svg class="hc-radar" id="hc-radar" viewBox="0 0 430 300" role="img"></svg>
+        </div>
+        <div class="hc-axes" id="hc-axes"></div>
+        <div class="hc-detail" id="hc-detail">
+          <h3 id="hc-detail-title"></h3>
+          <p id="hc-detail-desc"></p>
+          <ul id="hc-detail-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="hc-todo hc-result" aria-labelledby="hc-todo-title">
+      <div class="container">
+        <h2 id="hc-todo-title">先に直すと<wbr>よいところ</h2>
+        <p id="hc-actions-none" hidden>大きな見直しは見つかりませんでした。</p>
+        <ol class="hc-actions" id="hc-actions"></ol>
+        <button type="button" class="hc-link" id="hc-actions-more"></button>
+        <div class="hc-print-only" id="hc-print-details"></div>
+        <p class="sn-small">点数は、公開されているページを機械で調べた目安です。検索の順位や、AIで紹介されることを約束するものではありません。<span class="hc-print-only">ご相談：https://fukushi-it-partner.com/contact.html</span></p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="hc-cta">
+        <img src="assets/images/buhio/motion/waving.webp" alt="" width="92" height="92">
+        <div>
+          <h3>結果の見方や<wbr>直し方を、<wbr>無料で<wbr>ご相談<wbr>いただけます</h3>
+          <p>この結果を添えて送れます。どこから手をつけるか、一緒に考えましょう。</p>
+        </div>
+        <a href="#hc-contact" class="btn btn-accent" id="hc-consult">結果を添えて相談する</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="hc-contact" id="hc-contact" aria-labelledby="hc-contact-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title" id="hc-contact-title">ホームページの<wbr>無料相談</h2>
+        <p class="section-lead">内容を確認して、メールでご連絡します。</p>
+      </div>
+      <div class="sn-form-wrap">
+        <form class="sn-form" id="hc-consult-form" action="https://formspree.io/f/moeqgzrw" method="POST">
+          <div class="sn-form-row">
+            <label for="hc-person">お名前 <span class="sn-req">必須</span></label>
+            <input type="text" id="hc-person" name="お名前" autocomplete="name" required>
+          </div>
+          <div class="sn-form-row">
+            <label for="hc-email">メールアドレス <span class="sn-req">必須</span></label>
+            <input type="email" id="hc-email" name="email" autocomplete="email" required>
+          </div>
+          <div class="sn-form-row">
+            <label for="hc-message">ご相談内容 <span class="sn-opt">任意</span></label>
+            <textarea id="hc-message" name="ご相談内容" rows="8" placeholder="例：点数の低いところを、どう直せばよいか知りたいです。"></textarea>
+          </div>
+          <div class="sn-form-row sn-form-agree">
+            <label><input type="checkbox" name="個人情報の取扱いへの同意" value="同意する" required> <a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に<wbr>同意します</label>
+          </div>
+          <input type="hidden" name="診断ID" id="hc-field-id">
+          <input type="hidden" name="ご希望のサービス" value="ホームページ無料診断">
+          <input type="hidden" name="_subject" value="【福祉ITパートナー】ホームページ無料診断からの相談">
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+          <button type="submit" class="btn btn-accent sn-form-submit">無料で相談する</button>
+          <p class="sn-form-error" id="hc-form-error" hidden>送信に失敗しました。お手数ですが、時間をおいてもう一度お試しください。</p>
+        </form>
+        <div class="sn-form-success" id="hc-form-success" hidden>
+          <img src="assets/images/buhio/motion/cheer.webp" alt="" width="96" height="96">
+          <p class="sn-form-success-title">ご相談ありがとうございます。</p>
+          <p>内容を確認のうえ、メールでご連絡します。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h2 class="footer-title">サイト<wbr>メニュー</h2>
+        <ul>
+          <li><a href="index.html">HOME</a></li>
+          <li><a href="index.html#services">サービス</a></li>
+          <li><a href="homepage-plan.html">料金プラン</a></li>
+          <li><a href="homepage-cost-reduction.html">HP維持費の<wbr>見直し</a></li>
+          <li><a href="server-domain-guide.html">サーバー・<wbr>ドメイン比較</a></li>
+          <li><a href="php-homepage-comparison.html">PHP・<wbr>WordPress<wbr>乗り換え比較</a></li>
+          <li><a href="homepage-recovery.html">ホームページ<wbr>再スタート <wbr>1.5万円</a></li>
+          <li><a href="ameba-ownd-end.html">Ameba Owndの<wbr>終了と<wbr>移行ガイド</a></li>
+          <li><a href="works.html">制作実績</a></li>
+          <li><a href="flow.html">制作までの<wbr>流れ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">情報発信・<wbr>学び</h2>
+        <ul>
+          <li><a href="blog.html" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="#4a8c6f"></rect><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg>お役立ち情報</a></li>
+          <li><a href="https://www.instagram.com/fukushi_it_partner/" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGradFooter" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FFDC80"></stop><stop offset="25%" stop-color="#FCAF45"></stop><stop offset="50%" stop-color="#E1306C"></stop><stop offset="75%" stop-color="#C13584"></stop><stop offset="100%" stop-color="#833AB4"></stop></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#igGradFooter)"></rect><rect x="6.5" y="6.5" width="11" height="11" rx="3.5" fill="none" stroke="#fff" stroke-width="1.6"></rect><circle cx="17.3" cy="6.7" r="1.1" fill="#fff"></circle></svg>Instagram｜<wbr>福祉IT<wbr>パートナー</a></li>
+          <li><a href="https://www.youtube.com/channel/UCO008bmCPVaEV-tFV1ApXMg" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF0000"></rect><polygon points="10,8.5 10,15.5 16,12" fill="#fff"></polygon></svg>YouTube｜<wbr>ぶひおの<wbr>3分福祉</a></li>
+          <li><a href="course.html" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.2C5.2 4.1 8.3 4.3 11 6v13.2c-2.7-1.6-5.8-1.8-8.5-.8z" fill="#2c6b54"></path><path d="M21.5 5.2c-2.7-1.1-5.8-.9-8.5.8v13.2c2.7-1.6 5.8-1.8 8.5-.8z" fill="#4a8c6f"></path></svg>ホームページ<wbr>作成講座</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">ご相談・<wbr>運営者情報</h2>
+        <ul>
+          <li><a href="#google-form-embed" class="js-consult-link">無料相談は<wbr>こちら</a></li>
+          <li><a href="contact.html">お問い合わせ</a></li>
+          <li><a href="https://line.me/R/ti/p/@926wbftt" target="_blank" rel="noopener noreferrer" class="footer-sns-link"><svg class="footer-sns-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#06C755"></rect><path d="M12 5.6c-4.1 0-7.4 2.6-7.4 5.8 0 2.9 2.6 5.3 6.1 5.7.4.1.5.4.4.7l-.2 1.2c-.1.4.3.6.6.4 2.7-1.5 6.5-4.2 7.5-6.3.3-.6.4-1.1.4-1.7 0-3.2-3.3-5.8-7.4-5.8z" fill="#fff"></path></svg>LINEで<wbr>相談する</a></li>
+          <li><a href="profile.html">プロフィール</a></li>
+          <li><a href="privacy.html">プライバシー<wbr>ポリシー</a></li>
+        </ul>
+        <h2 class="footer-title footer-title-sub">無料相談・<wbr>診断</h2>
+        <ul>
+          <li><a href="shougai-nenkin.html">障害年金の<wbr>無料相談・<wbr>簡易診断</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 福祉ITパートナー
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/homepage-check-engine.js"></script>
+<script src="assets/js/homepage-check.js"></script>
+</body>
+</html>
