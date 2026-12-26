@@ -1,0 +1,67 @@
+"use strict";
+// ホームページ無料診断：材料集め（docs/homepage-check/Code.gs）の入力チェックと、AIロボットの判定
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const read = file => fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
+
+const gas = vm.createContext({});
+vm.runInContext(read("docs/homepage-check/Code.gs"), gas);
+const browser = vm.createContext({ window: {} });
+vm.runInContext(read("assets/js/homepage-check-engine.js"), browser);
+vm.runInContext(read("assets/js/homepage-check-offers.js"), browser);
+const { isBlocked, pickOffer } = browser.window.HomepageCheckEngine;
+const offers = browser.window.HOMEPAGE_CHECK_OFFERS;
+
+test("直すところの項目名は採点の項目名と同じで、重なりがない", () => {
+  const engine = read("assets/js/homepage-check-engine.js");
+  const names = offers.flatMap(offer => [...offer.checks]);
+  for (const name of names) assert.ok(engine.includes('"' + name + '"'), name);
+  assert.equal(new Set(names).size, names.length);
+});
+
+test("いちばん点数を落としているところを1つ選び、直したあとの見込みを出す", () => {
+  const axis = (id, score, checks) => ({ id, score, checks });
+  const check = (name, level, status) => ({ name, level, status });
+  const result = { axes: [
+    axis("sns", 0, [check("共有されたときの写真", "high", "ng"), check("共有されたときの題名", "high", "ng")]),
+    axis("trust", 50, [check("個人情報の取り扱い", "high", "ng"), check("問い合わせの入り口", "high", "ok")]),
+    axis("speed", null, [])
+  ] };
+  const best = pickOffer(result, offers);
+  assert.equal(best.offer.id, "sns");
+  assert.equal(best.after, 75);
+  assert.equal(pickOffer({ axes: [axis("sns", 100, [check("共有されたときの写真", "high", "ok")])] }, offers), null);
+});
+
+test("一般に公開されているサイトのURLだけを受け付ける", () => {
+  for (const url of ["https://example.com", "http://www.example.co.jp/a/?b=1", "https://xn--eckwd4c7c.xn--zckzah.jp/"]) assert.equal(gas.safeUrl(url), url);
+  assert.equal(gas.safeUrl("https://example.com/#top"), "https://example.com/");
+  for (const url of ["", "javascript:alert(1)", "file:///etc/passwd", "http://127.0.0.1/", "http://localhost/", "http://192.168.0.1/a", "https://nas.local/", "https://example.com:8080/", "https://user:pass@example.com/", "https://example.com/" + "a".repeat(500)]) {
+    assert.throws(() => gas.safeUrl(url), { code: "bad_url" }, url);
+  }
+});
+
+test("入力された文字が、スプレッドシートの数式として動かない", () => {
+  for (const text of ["=1+1", "+1", "-1", "@x"]) assert.equal(gas.cell(text, 80), "'" + text);
+  assert.equal(gas.cell("就労支援\nセンター", 80), "就労支援 センター");
+  assert.equal(gas.cell("あ".repeat(100), 80).length, 80);
+});
+
+test("転送先のURLを正しく組み立てる", () => {
+  assert.equal(gas.resolve("https://a.jp/x/y.html", "/z"), "https://a.jp/z");
+  assert.equal(gas.resolve("https://a.jp/x/y.html", "z.html"), "https://a.jp/x/z.html");
+  assert.equal(gas.resolve("https://a.jp", "z/"), "https://a.jp/z/");
+  assert.equal(gas.resolve("http://a.jp/", "//b.jp/"), "http://b.jp/");
+});
+
+test("robots.txt でAIのロボットを断っているかを見分ける", () => {
+  assert.equal(isBlocked("User-agent: *\nDisallow: /", "OAI-SearchBot"), true);
+  assert.equal(isBlocked("User-agent: *\nDisallow: /wp-admin/", "OAI-SearchBot"), false);
+  assert.equal(isBlocked("User-agent: *\nDisallow:", "OAI-SearchBot"), false);
+  assert.equal(isBlocked("User-agent: PerplexityBot\nUser-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /", "OAI-SearchBot"), true);
+  assert.equal(isBlocked("User-agent: GPTBot\nDisallow: /", "OAI-SearchBot"), false);
+  assert.equal(isBlocked("", "OAI-SearchBot"), false);
+});
