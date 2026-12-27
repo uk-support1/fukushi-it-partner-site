@@ -217,6 +217,7 @@ function siteFooter(depth) {
     '        </ul>\n' +
     '        <h2 class="footer-title footer-title-sub">無料相談・<wbr>診断</h2>\n' +
     '        <ul>\n' +
+    '          <li><a href="' + prefix + 'homepage-check.html">ホームページ<wbr>無料診断</a></li>\n' +
     '          <li><a href="' + prefix + 'shougai-nenkin.html">障害年金の<wbr>無料相談・<wbr>簡易診断</a></li>\n' +
     '        </ul>\n' +
     '      </div>\n' +
