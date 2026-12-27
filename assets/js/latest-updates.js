@@ -5,6 +5,7 @@
  * <body data-updates-category="障害年金"> のように分類を書いたページでは、代わりに、その分類の
  * お役立ち情報だけを全部出す（特集記事の一覧。記事が増えると自動で増える）。
  * ほかの分類の記事も並べたいときは、data-updates-extra に記事のslugを空白で区切って書く。
+ * data-updates-photos を付けると、小さな写真つきの一覧になる（最初は6本、残りはボタンで開く）。
  * 通信に失敗したときは何も表示しない（ページの表示や操作には影響しない）。 */
 (function () {
   "use strict";
@@ -19,6 +20,7 @@
 
   var category = body.getAttribute("data-updates-category") || ""; // 特集ページだけにある
   var extra = (body.getAttribute("data-updates-extra") || "").split(/\s+/).filter(Boolean);
+  var photos = body.getAttribute("data-updates-photos") !== null;
   var root = new URL("../../", script.src).href; // サイトのルート（blog/ 配下のページでも同じ）
 
   function load(path, kind) {
@@ -33,6 +35,7 @@
             kind: kind,
             slug: String(item.slug || ""),
             title: String(item.title || ""),
+            image: String(item.image || ""),
             date: String(item.date || ""),
             category: String(item.category_label || ""),
             url: root + (kind === "course" ? "course/" : "blog/") + item.slug + ".html"
@@ -59,8 +62,21 @@
     return /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.title && item.url;
   }
 
+  // 元の写真は大きいので、小さい版（blog-library/thumb）を使う。なければ元の写真を出す
+  function photo(item) {
+    var img = el("img", "latest-updates-photo");
+    img.alt = "";
+    img.loading = "lazy";
+    img.onerror = function () {
+      img.onerror = null;
+      img.src = root + item.image;
+    };
+    img.src = root + item.image.replace(/\/hero\/([^/]+)\.\w+$/, "/thumb/$1.webp");
+    return img;
+  }
+
   function render(items) {
-    var section = el("section", "latest-updates");
+    var section = el("section", "latest-updates" + (photos ? " latest-updates--photos" : ""));
     section.setAttribute("aria-labelledby", "latest-updates-title");
 
     var head = el("div", "latest-updates-head");
@@ -79,8 +95,12 @@
     section.appendChild(head);
 
     var list = el("ul", "latest-updates-list");
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
       var li = el("li", "latest-updates-item");
+      if (photos) {
+        if (index >= MAX_ITEMS) li.hidden = true;
+        li.appendChild(photo(item));
+      }
       var t = el("time", "latest-updates-time", dot(item.date));
       t.setAttribute("datetime", item.date);
       li.appendChild(t);
@@ -95,6 +115,15 @@
       list.appendChild(li);
     });
     section.appendChild(list);
+    if (photos && items.length > MAX_ITEMS) {
+      var button = el("button", "latest-updates-open", "残りの" + (items.length - MAX_ITEMS) + "本も見る");
+      button.type = "button";
+      button.addEventListener("click", function () {
+        Array.prototype.forEach.call(list.children, function (li) { li.hidden = false; });
+        button.remove();
+      });
+      section.appendChild(button);
+    }
 
     if (!category) {
       var more = el("p", "latest-updates-more");

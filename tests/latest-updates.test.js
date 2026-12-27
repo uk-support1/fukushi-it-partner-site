@@ -11,10 +11,11 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\
 const { isPublicFile } = require("../scripts/prepare-pages");
 
 // ---- a tiny fake DOM, just enough to run assets/js/latest-updates.js without a browser ----
-function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, category = null, extra = null }) {
+function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, category = null, extra = null, photos = null }) {
   class El {
     constructor(tag) { this.tagName = tag; this.children = []; this.className = ""; this.attrs = {}; this._text = ""; this.id = ""; this.href = ""; this.rel = ""; }
     setAttribute(k, v) { this.attrs[k] = v; }
+    addEventListener() {}
     appendChild(c) { this.children.push(c); return c; }
     insertBefore(c) { this.children.unshift(c); return c; }
     get firstChild() { return this.children[0] || null; }
@@ -27,7 +28,7 @@ function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, cat
   const requested = [];
   const document = {
     currentScript: { src: scriptSrc },
-    body: { getAttribute: k => ({ "data-updates-category": category, "data-updates-extra": extra })[k] || null, classList: { contains: c => bodyClasses.includes(c) } },
+    body: { getAttribute: k => ({ "data-updates-category": category, "data-updates-extra": extra, "data-updates-photos": photos })[k] ?? null, classList: { contains: c => bodyClasses.includes(c) } },
     head,
     createElement: tag => new El(tag),
     querySelector(sel) {
@@ -121,7 +122,7 @@ test("特集ページ：指定した分類のお役立ち情報だけを、6件�
 });
 
 test("診断ページ：困りごとの記事に、指定したほかの分類の記事を足して並べる", async () => {
-  const [, category, extra] = read("homepage-check.html").match(/<body data-updates-category="([^"]+)" data-updates-extra="([^"]+)"/);
+  const [, category, extra] = read("homepage-check.html").match(/<body data-updates-category="([^"]+)" data-updates-photos data-updates-extra="([^"]+)"/);
   const slugs = extra.split(" ");
   const index = JSON.parse(read("data/blog-index.json"));
   for (const slug of slugs) assert.ok(index.some(item => item.slug === slug), slug);
@@ -133,6 +134,22 @@ test("診断ページ：困りごとの記事に、指定したほかの分類�
   const section = env.footerBox.find("latest-updates")[0];
   assert.deepEqual(section.find("latest-updates-link").map(a => a.textContent), ["新しい記事", "前からの記事"]);
   assert.equal(section.find("latest-updates-title")[0].textContent, category + "を解決する記事");
+});
+
+test("診断ページ：写真つきの一覧は、小さい写真を使い、7本目からはボタンで開く", async () => {
+  const env = await run({
+    scriptSrc: "https://example.test/assets/js/latest-updates.js", category: "IT活用", photos: "",
+    files: { "data/blog-index.json": Array.from({ length: 8 }, (_, i) => blog("p" + i, "2026-12-0" + (i + 1), "記事" + i, { image: "assets/images/blog-library/hero/hero-web-001.png" })) }
+  });
+  const section = env.footerBox.find("latest-updates")[0];
+  const items = section.find("latest-updates-item");
+  assert.deepEqual(items.map(li => Boolean(li.hidden)), [false, false, false, false, false, false, true, true]);
+  const img = section.find("latest-updates-photo")[0];
+  assert.equal(img.src, "https://example.test/assets/images/blog-library/thumb/hero-web-001.webp");
+  assert.ok(fs.existsSync(path.join(ROOT, "assets/images/blog-library/thumb/hero-web-001.webp")));
+  img.onerror();
+  assert.equal(img.src, "https://example.test/assets/images/blog-library/hero/hero-web-001.png", "小さい写真がなければ元の写真");
+  assert.equal(section.find("latest-updates-open")[0].textContent, "残りの2本も見る");
 });
 
 test("新着欄：片方のデータが取れなくても、取れた分を出す。両方失敗したら何も出さない", async () => {

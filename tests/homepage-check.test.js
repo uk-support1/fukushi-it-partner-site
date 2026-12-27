@@ -96,9 +96,14 @@ test("診断ページ：よくある質問と点数の見方が、情報デー�
   const shown = [...html.matchAll(/<details><summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(m => m.slice(1).map(text => text.replace(/<[^>]+>/g, "")));
   assert.deepEqual(graph.find(item => item["@type"] === "FAQPage").mainEntity.map(item => [item.name, item.acceptedAnswer.text]), shown);
   for (const [, min, grade, label] of read("assets/js/homepage-check-engine.js").matchAll(/\{ min: (\d+), grade: "(\w)", label: "(.*?)" \}/g)) {
-    assert.ok(html.includes(`<td>${grade}　${label}</td>`), grade);
-    if (Number(min)) assert.ok(new RegExp(`<td>${min}(点以上|〜)`).test(html), min);
+    const card = html.match(new RegExp(`<li class="hc-scale-${grade}">.*?</li>`))[0];
+    assert.ok(card.includes(`>${label}<`), grade);
+    if (Number(min)) assert.ok(new RegExp(`>${min}(点以上|〜)`).test(card), min);
   }
+  // 見本の点数は、8つの軸の平均と合わせる
+  const scores = [...html.matchAll(/<\/i><\/span><b>(\d+)<\/b>/g)].map(m => Number(m[1]));
+  assert.equal(scores.length, 8);
+  assert.ok(html.includes(`<b>${Math.round(scores.reduce((a, b) => a + b) / 8)}</b><span>100点中</span>`));
 });
 
 test("記事から診断への案内：ふつうの記事には出し、障害年金の記事には出さない", () => {
