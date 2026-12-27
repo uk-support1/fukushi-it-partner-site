@@ -9,6 +9,9 @@ on:
     # not just a delay). daily-blog.js skips this firing as a no-op whenever
     # today's article already exists, so it never creates a second one.
     - cron: '17 0 * * *'
+    # UTC 3:17 = 12:17 Asia/Tokyo. テーマ特集が2つ重なる期間は、1回の起動で1本ずつ、
+    # 1日2本書く。その2本のどちらかが抜けたときの予備。書くものがなければ何もしない。
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       continuous_trial:

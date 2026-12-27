@@ -63,6 +63,12 @@ function usedSourceKeys(load) {
   } catch { return new Set(); }
 }
 
+// 今日の日付の記事をすでに書いた特集の id。
+function campaignsWrittenOn(localDate, articlesDir) {
+  try { return new Set(lib.loadArticles(articlesDir).filter(a => a && a.data && a.data.date === localDate).map(a => a.data.campaign).filter(Boolean)); }
+  catch { return new Set(); }
+}
+
 function hasArticleDatedToday(localDate, articlesDir) {
   try { return lib.loadArticles(articlesDir).some(a => a && a.data && a.data.date === localDate); }
   catch { return false; }
@@ -93,7 +99,20 @@ async function prepareDailyBlog({now = new Date(), env = process.env, request, a
   // are `schedule` events, so guard here: if today's date already has an
   // article, the backup run is a safe no-op instead of a second article.
   // workflow_dispatch (manual) runs are never guarded this way.
-  if (env.DAILY_BLOG_EVENT_NAME === "schedule" && alreadyPublishedToday(localDate, articlesDir)) {
+  //
+  // 特集の期間中だけは、特集ごとに1日1本まで書く。期間が重なる特集が2つあれば、1日の複数回の起動で
+  // 1本ずつ、合わせて2本になる（うえはらさん 2026-12-27）。
+  const scheduled = env.DAILY_BLOG_EVENT_NAME === "schedule";
+  const evergreenOnly = env.DAILY_BLOG_FORCE_EVERGREEN === "true" && !scheduled;
+  // テーマ特集の期間中（scripts/lib/theme-campaign.js）は、動画やAIのテーマ選定を使わず、
+  // 特集のテーマを上から順に書く。全部書き終えた特集は飛ばし、期間外はいつもの流れに戻る。
+  const writtenToday = scheduled ? campaignsWrittenOn(localDate, articlesDir) : new Set();
+  for (const campaign of evergreenOnly ? [] : activeCampaigns(localDate, campaigns)) {
+    if (writtenToday.has(campaign.id)) continue;
+    const campaignResult = await prepareCampaignArticle({campaign, now, env, localDate, request, articleRequest, load, save, articlesDir});
+    if (campaignResult) return campaignResult;
+  }
+  if (scheduled && alreadyPublishedToday(localDate, articlesDir)) {
     return {startedAt:now.toISOString(),localDate,timeZone:"Asia/Tokyo",
       status:"already_published_today",articlesCreated:0,shouldPublish:false};
   }
@@ -106,14 +125,6 @@ async function prepareDailyBlog({now = new Date(), env = process.env, request, a
   // DAILY_BLOG_SOURCES_FILTER=cache / live isolates one path for debugging.
   // A backdated article is always evergreen: it must not cite any video or official
   // item, whose publication date would postdate the article.
-  const evergreenOnly = env.DAILY_BLOG_FORCE_EVERGREEN === "true" && env.DAILY_BLOG_EVENT_NAME !== "schedule";
-  // テーマ特集の期間中（scripts/lib/theme-campaign.js）は、動画やAIのテーマ選定を使わず、
-  // 特集のテーマを上から順に書く。全部書き終えた日や期間外は、いつもの流れに戻る。
-  // 期間が重なる特集があるときは、先の特集を書き終えてから次の特集へ進む。
-  for (const campaign of evergreenOnly ? [] : activeCampaigns(localDate, campaigns)) {
-    const campaignResult = await prepareCampaignArticle({campaign, now, env, localDate, request, articleRequest, load, save, articlesDir});
-    if (campaignResult) return campaignResult;
-  }
   const filter = env.DAILY_BLOG_SOURCES_FILTER;
   const sources = evergreenOnly || filter === "cache" ? [] : VIDEO_SOURCES;
   const extraCandidates = evergreenOnly || filter === "live" ? [] : onlyCurrentVideoSources(loadCache({now}));
