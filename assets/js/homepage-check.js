@@ -76,6 +76,7 @@
   function show(id) {
     ["hc-start", "hc-progress", "hc-result"].forEach(function (key) { $(key).hidden = key !== id; });
     $("hc-about").hidden = id === "hc-result";
+    $("hc-more").hidden = id !== "hc-start";
   }
   function showError(code) {
     show("hc-start");

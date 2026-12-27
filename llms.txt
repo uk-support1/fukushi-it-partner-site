@@ -30,7 +30,7 @@
 
 - [お役立ち情報](https://fukushi-it-partner.com/blog.html): 福祉事業所のホームページづくり、IT活用、Googleサービス、AI活用などの記事。
 - [ホームページ作成講座](https://fukushi-it-partner.com/course.html): 福祉事業所の経営者・管理者向けに、Web・AI・IT・集客を基礎から学べる講座。
-- [ホームページ無料診断](https://fukushi-it-partner.com/homepage-check.html): URLを入れると、検索・地図・AI検索・SNS共有・信頼など8つの軸で点数と直すところが分かる
+- [ホームページ無料診断](https://fukushi-it-partner.com/homepage-check.html): URLを入れると、検索・地図・AI検索・SNS共有・信頼など8つの軸で点数と直すところが分かる。無料・登録不要。検索に出てこない、LINEで写真が出ない、スマホで読みにくいなどの原因を調べるときに使える
 - [障害年金の無料相談・簡易診断](https://fukushi-it-partner.com/shougai-nenkin.html): 受給の条件・等級の目安・申請の流れの解説と、ご家族・支援者からの無料相談。
 - [レンタルサーバー・ドメイン比較](https://fukushi-it-partner.com/server-domain-guide.html)
 - [PHPホームページの更新・乗り換え方法の比較](https://fukushi-it-partner.com/php-homepage-comparison.html)

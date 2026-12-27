@@ -31,6 +31,7 @@ const path = require("path");
 const YAML = require("yaml");
 const { escapeHtml, toSiteImagePath, loadArticles: loadBlogArticles } = require("./lib/articles");
 const { buildSitemap } = require("./generate-blog");
+const { homepageCheckBanner } = require("./lib/homepage-check-banner");
 const { courseBodyToHtml } = require("./lib/course-markdown");
 
 const ROOT = path.join(__dirname, "..");
@@ -292,6 +293,7 @@ function renderCoursePage(course) {
     "    </div>\n" +
     "  </section>\n" +
     "\n" +
+    homepageCheckBanner("../") +
     '  <section class="cta-section">\n' +
     '    <div class="container reveal">\n' +
     "      <h2>まずはお気軽にご相談ください。</h2>\n" +

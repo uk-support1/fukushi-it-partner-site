@@ -23,6 +23,7 @@
 const fs = require("fs");
 const path = require("path");
 const lib = require("./lib/articles");
+const { homepageCheckBanner } = require("./lib/homepage-check-banner");
 const blogArchive = require("./lib/blog-archive");
 const imageLibrary = require("./lib/image-library");
 const { renderBuhio } = require("./lib/buhio");
@@ -352,6 +353,8 @@ function renderArticlePage(article, articlesBySlug, published, imagePositions = 
     "    </div>\n" +
     "  </section>\n" +
     "\n" +
+    // 専用の行き先がある記事（特集など）と障害年金の記事には出さない
+    (data.cta_url || categoryLabel === "障害年金" ? "" : homepageCheckBanner("../")) +
     "  <!-- 関連記事：content/articles/" +
     slug +
     ".md のrelatedフィールドから自動生成 -->\n" +

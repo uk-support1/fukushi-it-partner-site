@@ -1,28 +1,57 @@
 "use strict";
 // 期間限定のテーマ特集（scripts/lib/theme-campaign.js）のテスト。
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("fs"),path=require("path"),os=require("os");
-const {CAMPAIGNS,activeCampaign,nextCampaignTopic,campaignSection}=require("../scripts/lib/theme-campaign");
+const {CAMPAIGNS,activeCampaigns,nextCampaignTopic,campaignSection}=require("../scripts/lib/theme-campaign");
 const {prepareDailyBlog}=require("../scripts/daily-blog");
 const {safeOfficialUrl}=require("../scripts/latest-info");
+const {CATEGORIES}=require("../scripts/topic-selector");
 const lib=require("../scripts/lib/articles");
 
 const campaign=CAMPAIGNS.find(c=>c.id==="shougai-nenkin-2026-12");
 const env={GEMINI_API_KEY:"test-only-not-a-real-key",GEMINI_MODEL:"gemini-3.5-flash-lite"};
 
-test("障害年金の特集は 2026-12-18〜2027-01-07 だけ有効で、翌日から通常に戻る",()=>{
-  assert.equal(activeCampaign("2026-12-17"),null);
-  assert.equal(activeCampaign("2026-12-18").id,campaign.id);
-  assert.equal(activeCampaign("2026-12-26").id,campaign.id);
-  assert.equal(activeCampaign("2027-01-07").id,campaign.id);
-  assert.equal(activeCampaign("2027-01-08"),null);
+const homepage=CAMPAIGNS.find(c=>c.id==="homepage-check-2026-12");
+const ids=date=>activeCampaigns(date).map(c=>c.id);
+
+test("12/27までは障害年金だけ、12/28からはホームページの困りごとが先、終了日の翌日から通常に戻る",()=>{
+  assert.deepEqual(ids("2026-12-17"),[]);
+  assert.deepEqual(ids("2026-12-27"),[campaign.id]);
+  assert.deepEqual(ids("2026-12-28"),[homepage.id,campaign.id]);
+  assert.deepEqual(ids("2027-01-24"),[homepage.id,campaign.id]);
+  assert.deepEqual(ids("2027-01-25"),[]);
 });
 
-test("特集のテーマは期間の日数ぶんあり、どのテーマの出典も許可された公式サイト",()=>{
-  const days=(Date.parse(campaign.end)-Date.parse(campaign.start))/86400000+1;
-  assert.ok(campaign.topics.length>=days,`テーマ${campaign.topics.length}本 < ${days}日`);
-  assert.equal(new Set(campaign.topics.map(t=>t.title)).size,campaign.topics.length);
-  for(const t of campaign.topics){const n=nextCampaignTopic({...campaign,topics:[t]},[]);
-    assert.ok(n.sources.every(s=>safeOfficialUrl(s.url)),t.title);}
+test("残りのテーマは終了日までに書き終えられ、どの出典も許可された公式サイト",()=>{
+  const days=(Date.parse(homepage.end)-Date.parse(homepage.start))/86400000+1;
+  const writtenBefore=10; // 障害年金の 12/18〜12/27 の10本
+  assert.ok(homepage.topics.length+campaign.topics.length-writtenBefore<=days);
+  for(const c of CAMPAIGNS){
+    assert.equal(new Set(c.topics.map(t=>t.title)).size,c.topics.length);
+    for(const t of c.topics){const n=nextCampaignTopic({...c,topics:[t]},[]);
+      assert.ok(n.sources.length && n.sources.every(s=>safeOfficialUrl(s.url)),t.title);
+      assert.ok(CATEGORIES.includes(n.topic.category),t.title);
+      assert.ok(t.title.length<=140);}
+  }
+});
+
+test("ホームページの困りごと特集は無料診断へ案内し、順位や紹介を約束しない",()=>{
+  const section=campaignSection(homepage.id);
+  assert.match(section,/\(\.\.\/homepage-check\.html\)/);
+  assert.match(section,/目安/);
+  assert.equal(homepage.cta.url,"homepage-check.html");
+  assert.ok(!section.includes("{{"));
+});
+
+test("先の特集を書き終えたら、同じ日から次の特集のテーマに進む",async t=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"fukushi-campaign-next-"));
+  t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+  const run=async load=>{const topics=[];
+    await assert.rejects(prepareDailyBlog({env,now:new Date("2026-12-29T21:17:00Z"),campaigns:CAMPAIGNS,load,articlesDir:directory,
+      request:async args=>{topics.push(args.input.topic.title);throw new Error("stop");}}));
+    return topics[0];};
+  const done=homepage.topics.map((item,i)=>({title:item.title,slug:"a"+i}));
+  assert.equal(await run(()=>[]),homepage.topics[0].title);
+  assert.equal(await run(()=>done),campaign.topics[0].title);
 });
 
 test("特集のテーマは公開済みのタイトルを飛ばして上から順に選び、全部書き終えたら null",()=>{

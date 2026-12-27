@@ -6,7 +6,7 @@ const { generateArticle } = require("./article-generator");
 const { saveArticleDraft } = require("./article-writer");
 const { collectLatestInfo, DEFAULT_SOURCES, loadYoutubeCache, onlyCurrentVideoSources } = require("./latest-info");
 const { fetchVideoThumbnail } = require("./lib/video-thumbnail");
-const { CAMPAIGNS, activeCampaign, nextCampaignTopic } = require("./lib/theme-campaign");
+const { CAMPAIGNS, activeCampaigns, nextCampaignTopic } = require("./lib/theme-campaign");
 const { recentStyles } = require("./lib/editorial");
 
 const VIDEO_SOURCES = DEFAULT_SOURCES.filter(source => source.kind === "video");
@@ -109,8 +109,8 @@ async function prepareDailyBlog({now = new Date(), env = process.env, request, a
   const evergreenOnly = env.DAILY_BLOG_FORCE_EVERGREEN === "true" && env.DAILY_BLOG_EVENT_NAME !== "schedule";
   // テーマ特集の期間中（scripts/lib/theme-campaign.js）は、動画やAIのテーマ選定を使わず、
   // 特集のテーマを上から順に書く。全部書き終えた日や期間外は、いつもの流れに戻る。
-  const campaign = evergreenOnly ? null : activeCampaign(localDate, campaigns);
-  if (campaign) {
+  // 期間が重なる特集があるときは、先の特集を書き終えてから次の特集へ進む。
+  for (const campaign of evergreenOnly ? [] : activeCampaigns(localDate, campaigns)) {
     const campaignResult = await prepareCampaignArticle({campaign, now, env, localDate, request, articleRequest, load, save, articlesDir});
     if (campaignResult) return campaignResult;
   }
