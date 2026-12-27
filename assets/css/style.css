@@ -5820,3 +5820,29 @@ section {
   font-size: 0.8em;
   font-weight: 500;
 }
+
+/* ホームページ無料診断への案内（記事・講座・トップ・料金ページ） */
+.hc-invite {
+  background: var(--green-100);
+  padding: 32px 0;
+}
+.hc-invite--cream { background: var(--cream-100); }
+.hc-invite-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.hc-invite-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--green-900);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.hc-invite .btn { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .hc-invite-inner { flex-direction: column; align-items: stretch; }
+  .hc-invite .btn { white-space: normal; }
+}

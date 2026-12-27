@@ -89,3 +89,22 @@ test("確認メール：1回の診断に1通だけ。おかしなアドレスや
   for (let i = 0; i < 100; i++) box.confirmByMail("x" + i, "x" + i + "@example.com");
   assert.equal(sent.length, 40);
 });
+
+test("診断ページ：よくある質問と点数の見方が、情報データや採点の基準と一致している", () => {
+  const html = read("homepage-check.html");
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const shown = [...html.matchAll(/<details><summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(m => m.slice(1).map(text => text.replace(/<[^>]+>/g, "")));
+  assert.deepEqual(graph.find(item => item["@type"] === "FAQPage").mainEntity.map(item => [item.name, item.acceptedAnswer.text]), shown);
+  for (const [, min, grade, label] of read("assets/js/homepage-check-engine.js").matchAll(/\{ min: (\d+), grade: "(\w)", label: "(.*?)" \}/g)) {
+    assert.ok(html.includes(`<td>${grade}　${label}</td>`), grade);
+    if (Number(min)) assert.ok(new RegExp(`<td>${min}(点以上|〜)`).test(html), min);
+  }
+});
+
+test("記事から診断への案内：ふつうの記事には出し、障害年金の記事には出さない", () => {
+  const pages = JSON.parse(read("data/blog-index.json"));
+  const banner = page => read(`blog/${page.slug}.html`).includes('class="hc-invite"');
+  const pension = pages.filter(page => page.slug.startsWith("article-2026-12-2"));
+  assert.ok(pension.length && pension.every(page => !banner(page)));
+  assert.ok(pages.some(banner));
+});

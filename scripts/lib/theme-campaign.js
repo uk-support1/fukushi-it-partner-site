@@ -7,6 +7,7 @@
 // 詳しい戻し方は docs/daily-blog.md の「障害年金テーマの1週間トライアル」を参照。
 
 const SHOUGAI_NENKIN_PAGE = "../shougai-nenkin.html";
+const HOMEPAGE_CHECK_PAGE = "../homepage-check.html";
 
 // 記事の事実の根拠にする公式情報（日本年金機構）。2026年12月時点で内容を確認済み。
 // summary は記事を書くAIへの「使ってよい事実」の一覧でもある。ここにない数字・制度は書かせない。
@@ -93,12 +94,280 @@ const NENKIN_SOURCES = {
   }
 };
 
+// ホームページの困りごと特集の根拠にする公式情報。2026年12月27日に内容を確認済み。
+const HOMEPAGE_SOURCES = {
+  g_index: {
+    kind: "official", source: "Google 検索セントラル", title: "ウェブサイトを Google に表示させる",
+    url: "https://developers.google.com/search/docs/fundamentals/get-on-google?hl=ja",
+    summary: "Googleはサイトを自動で探すため、通常は登録の手続きをしなくても検索結果に出る。ただし見落とされることもある。Googleに登録されているかは、検索欄に「site:」に続けて自分のサイトのドメインを入れて検索すると目安が分かる（登録済みのページがすべて出るわけではない）。見つからない主な原因として、(1)ほかのサイトからリンクされていない、(2)新しく作ったばかりでGoogleがまだ見に来ていない（新しいサイトや変更に気付くまでに数週間かかる場合がある）、(3)サイトの作りの都合で内容を読み取れない（画像や動画だけでなく文字も使う必要がある）、(4)ログインが必要、またはサイトがGoogleをブロックしていてエラーになる、が挙げられている。シークレットウィンドウでサイトを開けるか確かめる方法も紹介されている。リンクを増やすためにお金を払うことは、Googleのスパムに関するポリシー違反と見なされる可能性がある。"
+  },
+  g_site: {
+    kind: "official", source: "Google 検索セントラル", title: "site: 検索演算子",
+    url: "https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site?hl=ja",
+    summary: "「site:」は、指定したドメインやURLの検索結果だけを表示させる書き方。Googleに登録されているページでも、必ず表示されるとは限らない。表示されないときは、Search Console（Googleの無料の管理ツール）のURL検査ツールで、登録できる状態かを確かめ、登録をリクエストする。"
+  },
+  g_recrawl: {
+    kind: "official", source: "Google 検索セントラル", title: "URL の再クロールを Google にリクエストする",
+    url: "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=ja",
+    summary: "ページを追加・変更したときは、Search ConsoleのURL検査ツールやサイトマップの送信で、Googleにもう一度見に来てもらうようリクエストできる。リクエストできるのは自分が管理しているサイトだけ。見に来るまでには数日から数週間かかることがある。リクエストしても、すぐに検索結果に出るとは限らず、まったく出ないこともある。"
+  },
+  g_title: {
+    kind: "official", source: "Google 検索セントラル", title: "Google 検索結果のタイトルリンクの変更",
+    url: "https://developers.google.com/search/docs/appearance/title-link?hl=ja",
+    summary: "検索結果に出る題名は、ページのtitle要素などをもとにGoogleが自動で決める。すべてのページにtitleを付け、具体的で分かりやすい言葉にする。「ホーム」「プロフィール」だけのようなあいまいな題名は避ける。長すぎる題名は一部しか表示されない。同じ言葉の繰り返しは避ける。全ページに同じ題名を付けると、見た人がページを区別できない。サイト名は先頭か末尾に短く添え、記号で区切る方法が紹介されている。"
+  },
+  g_snippet: {
+    kind: "official", source: "Google 検索セントラル", title: "検索結果のスニペットを管理する",
+    url: "https://developers.google.com/search/docs/appearance/snippet?hl=ja",
+    summary: "検索結果に出る紹介文（スニペット）は、主にページの本文からGoogleが自動で作り、検索された言葉によって変わることがある。ページに書いた説明文（meta description）のほうがページを正確に表していると判断されたときは、それが使われることもある。説明文はページの内容を短く適切にまとめたものにする。文字数の決まりはないが、検索結果では画面の幅などに合わせて途中で切られる。ページごとに違う説明を書き、余裕がないときは、トップページなど大事なページから作る。Googleが個々のサイトの紹介文を手作業で変えることはできない。"
+  },
+  g_ai: {
+    kind: "official", source: "Google 検索セントラル", title: "Google 検索の生成 AI 機能向けにウェブサイトを最適化する",
+    url: "https://developers.google.com/search/docs/appearance/ai-features?hl=ja",
+    summary: "GoogleのAIによる概要やAIモードは、通常の検索のしくみをもとにしているため、これまでの検索対策の基本がそのまま有効。大事なのは、体験にもとづく独自の内容、正確で最新の情報、段落と見出しで読みやすく整理された文章、内容に合う質の高い写真や動画。Googleビジネスプロフィールを使うと、AIの回答と検索結果の両方で表示されやすくなる。Google検索のAI機能のために、特別なファイル（llms.txt）や特別なマークアップを作る必要はなく、構造化データも必須ではない（検索結果の見え方を助けるため、引き続き使うことはすすめられている）。自分で口コミや言及を大量に作っても、思ったほどの効果はない。"
+  },
+  openai: {
+    kind: "official", source: "OpenAI", title: "Overview of OpenAI Crawlers",
+    url: "https://platform.openai.com/docs/bots",
+    summary: "ChatGPTの検索機能は、OAI-SearchBotというロボットでサイトを見つける。サイトの設定ファイル（robots.txt）でこのロボットを断っていると、ChatGPTの検索の回答には表示されない（案内リンクとしては出ることがある）。表示されやすくするには、OAI-SearchBotを許可することがすすめられている。設定の変更が反映されるまで約24時間かかることがある。AIの学習に使うGPTBotとは別の設定なので、学習は断り、検索だけ許可することもできる。"
+  },
+  g_cwv: {
+    kind: "official", source: "Google 検索セントラル", title: "Core Web Vitals と Google 検索の検索結果について",
+    url: "https://developers.google.com/search/docs/appearance/core-web-vitals?hl=ja",
+    summary: "Core Web Vitalsは、読み込みの速さ、操作への反応、表示の安定を測る指標で、Googleの検索順位を決めるときに考慮される要素の一つ。よい状態の目安は、いちばん大きな内容が表示されるまで（LCP）が2.5秒以内、操作への反応（INP）が200ミリ秒未満、表示のずれ（CLS）が0.1未満。"
+  },
+  g_psi: {
+    kind: "official", source: "Google for Developers", title: "PageSpeed Insights について",
+    url: "https://developers.google.com/speed/docs/insights/v5/about?hl=ja",
+    summary: "PageSpeed Insightsは、ページのURLを入れると、スマートフォンとパソコンのそれぞれについて、ページの使いやすさの報告と改善の案を出すGoogleの無料の道具。実際に見た人の過去28日間のデータと、決まった環境で測ったデータの2種類がある。見る人が少ないサイトや公開したばかりのページでは、実際に見た人のデータが足りず、表示されないことがある。"
+  },
+  g_mobile: {
+    kind: "official", source: "Google 検索セントラル", title: "モバイルサイトとモバイルファースト インデックスに関するおすすめの方法",
+    url: "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing?hl=ja",
+    summary: "Googleは、スマートフォンで見たときのページの内容を、登録と順位付けに使う。スマートフォン向けのページは検索に出るための必須条件ではないが、強くすすめられている。画面の大きさに合わせて見せ方を変えるレスポンシブデザインが、最も作りやすく保ちやすい方法としてすすめられている。スマートフォン版にもパソコン版と同じ内容を載せる。ホームページ作成サービスを使っている場合は、スマートフォン対応のデザイン（テーマ）に変える方法がある。"
+  },
+  g_https: {
+    kind: "official", source: "Google Chrome ヘルプ", title: "サイトの接続が安全かどうかを確認する",
+    url: "https://support.google.com/chrome/answer/95617?hl=ja",
+    summary: "Chromeは、サイトの接続の状態を、アドレスの横のアイコンで知らせる。安全でない可能性がある場合は「保護されていない通信」などと表示される。「常に安全な接続を使用する」をオンにしている人が、HTTPSに対応していないサイトを開くと、「接続は安全ではありません」という警告が出る。"
+  },
+  g_move: {
+    kind: "official", source: "Google 検索セントラル", title: "サイトを移転する方法",
+    url: "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes?hl=ja",
+    summary: "HTTPからHTTPSへの変更は、URLの変更にあたる。新しいURLを準備して十分に確かめ、元のURLから新しいURLへ自動で移動（リダイレクト）するように設定する。"
+  },
+  g_img: {
+    kind: "official", source: "Google 検索セントラル", title: "Google 画像検索 SEO ベスト プラクティス",
+    url: "https://developers.google.com/search/docs/appearance/google-images?hl=ja",
+    summary: "写真の説明を伝えるうえで最も重要なのは、代替テキスト（alt）。画面を読み上げるソフトを使う人や、通信が遅くて写真を見られない人の助けにもなる。ページの内容に沿った、役に立つ説明にする。言葉を並べるだけの説明は避ける。写真は関連する文章の近くに置く。ファイル名も短く分かりやすいものがよい。"
+  },
+  g_rank: {
+    kind: "official", source: "Google ビジネス プロフィール ヘルプ", title: "Google のローカル検索結果のランキングを改善するヒント",
+    url: "https://support.google.com/business/answer/7091?hl=ja",
+    summary: "地図や地域の検索結果は、主に関連性（検索の言葉と情報が合っているか）、距離（検索した人からの近さ）、知名度（リンクや口コミの数など）で決まる。オーナー確認をすると情報が表示される可能性が高くなる。住所、営業時間、業種などを、正確に、できるだけ多く入れる。情報が正確でないと、近くで検索されても表示されない場合がある。口コミへの返信や写真の追加もすすめられている。Googleがお金を受け取って順位を上げることはない。"
+  },
+  g_guide: {
+    kind: "official", source: "Google ビジネス プロフィール ヘルプ", title: "Google に掲載するビジネス情報のガイドライン",
+    url: "https://support.google.com/business/answer/3038177?hl=ja",
+    summary: "名前は、看板や書類、ウェブサイトで一貫して使っている実際の名称にする。住所やサービス提供地域は詳しく正確に書く。カテゴリは中心となる仕事に合うものを、できるだけ少なく選ぶ。プロフィールは1つの事業につき1つだけ作る（重複すると表示に問題が出ることがある）。電話番号は、できるだけその拠点に直接つながる番号にする。店舗を持たず訪問だけで行う事業では、住所を非表示にする必要がある。"
+  },
+  g_local: {
+    kind: "official", source: "Google 検索セントラル", title: "ローカル ビジネスの構造化データ",
+    url: "https://developers.google.com/search/docs/appearance/structured-data/local-business?hl=ja",
+    summary: "ローカルビジネスの構造化データ（検索エンジンが読み取れる形で書いた情報）をページに入れると、名前、住所、電話番号、営業時間などをGoogleに伝えることができる。"
+  },
+  g_helpful: {
+    kind: "official", source: "Google 検索セントラル", title: "有用で信頼性の高い、ユーザー第一のコンテンツの作成",
+    url: "https://developers.google.com/search/docs/fundamentals/creating-helpful-content?hl=ja",
+    summary: "Googleの検索順位のしくみは、順位を上げるためだけの内容ではなく、読む人の役に立つ信頼できる情報を上位に出すように作られている。確かめる観点として、独自の情報があるか、見出しや題名が内容を正しく表しているか、情報の出どころや書いた人・運営者が分かるか、事実の誤りがないか、読んだ人が目的を果たせるかが挙げられている。"
+  },
+  ogp: {
+    kind: "official", source: "The Open Graph protocol", title: "The Open Graph protocol（公式の仕様）",
+    url: "https://ogp.me/",
+    summary: "OGP（Open Graph protocol）は、ページがSNSなどで共有されたときに使われる情報を、ページの中に書いておく決まり。基本の4つは、題名（og:title）、種類（og:type）、代表の画像のURL（og:image）、ページの正式なURL（og:url）。短い説明文（og:description）を加えることもできる。"
+  },
+  ppc: {
+    kind: "official", source: "個人情報保護委員会", title: "個人情報の保護に関する法律についてのガイドライン（通則編）",
+    url: "https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/",
+    summary: "本人から、書面やホームページの入力画面などで個人情報を直接受け取る場合は、あらかじめ本人に利用目的をはっきり示す必要がある。ホームページの入力画面に入力してもらう場合も例に挙げられている。利用目的などの「公表」にあたる例として、自社のホームページのトップページから1回程度の操作で到達できる場所への掲載が挙げられている。本人の同意の例として、確認欄へのチェックや、ホームページ上のボタンのクリックが挙げられている。"
+  }
+};
+
+const SOURCES = { ...NENKIN_SOURCES, ...HOMEPAGE_SOURCES };
+
 const CAMPAIGNS = [
+  // 期間が重なる特集は、上にあるものから先に書く。全テーマを書き終えたら、次の特集へ進む。
+  {
+    id: "homepage-check-2026-12",
+    label: "ホームページの困りごと特集（無料診断への入り口。2026-12-27 うえはらさんの依頼）",
+    start: "2026-12-28",
+    end: "2027-01-24",
+    cta: {
+      heading: "ホームページのどこを直せばよいか、無料の診断で確かめてみませんか。",
+      buttonText: "ホームページを無料で診断する",
+      url: "homepage-check.html"
+    },
+    guideSection: [
+      "## ホームページ無料診断のご案内",
+      "",
+      "福祉ITパートナーでは、ホームページのURLを入れるだけで、検索や地図、SNSでの見え方などを点数にする無料診断をご用意しています。登録は不要です。点数は、公開されているページを機械で調べた目安で、検索の順位やAIで紹介されることをお約束するものではありません。",
+      "",
+      `- [ホームページ無料診断（URLを入れるだけ・無料）](${HOMEPAGE_CHECK_PAGE})`
+    ].join("\n"),
+    articleInstructions:
+      "この記事は、ホームページで具体的に困っていることがある福祉事業所の方が、検索でたどり着いて読む記事です。最初の段落で、題名の困りごとへの答えを短く伝えます。続けて、考えられる原因、自分で確かめる手順、直し方、制作会社などに頼むときに伝えることを、この記事のテーマに合わせて書きます。" +
+      "入力のsourceInformationは公式情報の要約で、しくみ・数字・期間などの事実はこの中にあるものだけを使います。sourceInformationにない数字、料金、統計、画面の名前や操作の細かい手順、各社サービスの対応状況は書きません。topic.angleにある一般的な工夫は、一般論として書いてかまいません。" +
+      "「必ず上位に出る」「必ず紹介される」「すぐに反映される」などの保証や、不安をあおる表現は書きません。特定の会社や事業所のホームページを悪い例にしません。例を挙げるときは、架空の例だと分かるように書きます。" +
+      "パソコンが苦手な職員でも試せるように、専門用語は初めて出たときに日常の言葉で言い換え、確かめる手順は番号付きの箇条書きにします。利用者の個人情報や写真への配慮が関わる話題では、そのことも一言添えます。" +
+      "当社の無料診断のご案内は、本文のすぐあとにコード側で追加するので、本文では触れず、リンクやURLも書きません。「site:」の使い方を示すときも、実在するURLは書きません。障害年金や報酬改定の話題は入れません。",
+    topics: [
+      {
+        title: "福祉事業所の名前で検索してもホームページが出てこない：主な原因と自分でできる確かめ方",
+        category: "SEO",
+        target: "ホームページはあるのに、事業所名で検索しても見つからない福祉事業所の担当者",
+        keyword: "事業所名 検索 ホームページ 出てこない",
+        reason: "公開しただけでは検索に出ないことがあり、原因の見分け方が知られていないため",
+        angle: "「site:」を使った確かめ方、公開したばかりの場合と設定で止まっている場合の違い、Search Consoleでの登録のリクエストを順番に説明する。すぐに出るとは限らないことも伝える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_index", "g_site", "g_recrawl"]
+      },
+      {
+        title: "LINEでホームページのURLを送ると写真が出ない：表示されるしくみと直し方",
+        category: "ホームページ改善",
+        target: "ホームページのURLをLINEやSNSで送ることがある福祉事業所の職員",
+        keyword: "LINE URL 画像 出ない ホームページ",
+        reason: "見学の案内などでURLを送る場面が多いのに、写真や説明が出ず不安に思われやすいため",
+        angle: "共有されたときに出る写真・題名・説明文はページ側に書いておく情報（OGP）で決まること、制作会社に伝える内容、写真を選ぶときの配慮を説明する。表示の細かい違いはアプリごとに異なり、直したあとも前の表示がしばらく残ることがある、という一般論に留める",
+        service: "ホームページ無料診断",
+        sourceKeys: ["ogp"]
+      },
+      {
+        title: "Googleマップに福祉事業所が出てこない：ビジネスプロフィールで最初に確かめること",
+        category: "Googleマップ／Googleビジネスプロフィール",
+        target: "地図で検索しても自分の事業所が見つからない福祉事業所の担当者",
+        keyword: "Googleマップ 事業所 出てこない",
+        reason: "ホームページとは別の登録が必要なことが知られていないため",
+        angle: "オーナー確認、正確な名前・住所・電話番号、業種、重複したプロフィールの有無を順に確かめる。地域の検索結果は関連性・距離・知名度で決まること。利用者が暮らす場所の住所を載せるかどうかは、事業所の方針と安全への配慮で決めることも添える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_rank", "g_guide"]
+      },
+      {
+        title: "ChatGPTやGoogleのAIに事業所が紹介されない：ホームページで整えておきたいこと",
+        category: "AI活用",
+        target: "AIで事業所を探す人が増えていると聞き、何をすればよいか迷っている福祉事業所の担当者",
+        keyword: "ChatGPT 事業所 紹介されない ホームページ",
+        reason: "AI向けの特別な対策が必要だと思われやすいが、基本は検索と同じであるため",
+        angle: "GoogleのAI機能では普段の検索対策がそのまま有効で特別なファイルは要らないこと、ChatGPTの検索ではロボットを断っていないか確かめること、独自の体験や正確な情報を書くことを説明する。紹介されることは約束できないと伝える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_ai", "openai"]
+      },
+      {
+        title: "ホームページを開くのが遅い：表示速度の調べ方と写真を軽くする直し方",
+        category: "ホームページ改善",
+        target: "ホームページが開くまでに時間がかかると感じている福祉事業所の担当者",
+        keyword: "ホームページ 表示 遅い 調べ方",
+        reason: "スマートフォンで撮った大きな写真をそのまま載せて重くなることがあるため",
+        angle: "PageSpeed Insightsでの調べ方、よい状態の目安、写真の大きさを小さくする・枚数を見直すといった手をつけやすい直し方を説明する。見る人が少ないサイトでは実際の利用者のデータが出ないことも伝える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_psi", "g_cwv"]
+      },
+      {
+        title: "スマホで見ると文字が小さいホームページ：原因と作り直す前に確かめること",
+        category: "ホームページ改善",
+        target: "昔作ったホームページがスマホで見づらい福祉事業所の担当者",
+        keyword: "ホームページ スマホ 文字 小さい",
+        reason: "スマートフォンに対応していない古いホームページが残っていることがあるため",
+        angle: "スマートフォンに対応していない場合に起こること、レスポンシブデザインの意味、使っている作成サービスでデザインを変えられるか、部分的な直しで済むかを確かめる手順を説明する。見やすくするための項目を並べるだけの記事にはしない",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_mobile"]
+      },
+      {
+        title: "「保護されていない通信」と出るホームページ：表示の意味とhttpsへの直し方",
+        category: "ホームページ改善",
+        target: "自分の事業所のホームページに警告が出て不安な福祉事業所の担当者",
+        keyword: "保護されていない通信 ホームページ 直し方",
+        reason: "問い合わせをためらわれる原因になりやすく、意味が分からず放置されることがあるため",
+        angle: "表示の意味、すぐに危険なサイトだと決まったわけではないこと、契約しているサーバーや制作会社に確かめること、httpからhttpsへ自動で移動させる設定を説明する。サーバー会社ごとの画面や料金は書かない",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_https", "g_move"]
+      },
+      {
+        title: "検索結果に出る題名と紹介文の直し方：福祉事業所のホームページの書き方の例",
+        category: "SEO",
+        target: "検索結果に出る自分の事業所の題名や説明が分かりにくいと感じている担当者",
+        keyword: "ホームページ タイトル 説明文 書き方 福祉",
+        reason: "題名が「ホーム」のままなど、何の事業所か伝わらないことがあるため",
+        angle: "地域・サービスの種類・事業所名を入れた題名の例、紹介文に入れるとよい内容、ページごとに変えることを、架空と分かる事業所名の例で説明する。Googleが自動で変えることがあるとも伝える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_title", "g_snippet"]
+      },
+      {
+        title: "ホームページを直したのに検索結果が古いまま：反映までの期間とできること",
+        category: "SEO",
+        target: "ホームページを更新したのに、検索結果の内容が変わらず困っている福祉事業所の担当者",
+        keyword: "ホームページ 更新 検索結果 反映されない",
+        reason: "更新がすぐに反映されると思い、失敗したと誤解されやすいため",
+        angle: "Googleが見に来るまで数日から数週間かかることがあること、URL検査ツールでのリクエスト、題名や紹介文は自動で決まること、電話番号など急ぎの情報はビジネスプロフィールやお知らせでも伝える工夫を説明する",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_recrawl", "g_snippet"]
+      },
+      {
+        title: "ホームページの写真に付ける説明文（代替テキスト）とは：福祉事業所での書き方の例",
+        category: "ホームページ改善",
+        target: "ホームページに写真を載せている福祉事業所の担当者",
+        keyword: "代替テキスト 書き方 ホームページ 写真",
+        reason: "目の不自由な方にも内容を届けるための大事な情報なのに、空のままになりやすいため",
+        angle: "代替テキストの役割、作業風景・外観・地図などの場面ごとのよい例と避けたい例、利用者の名前や障害が分かる書き方をしない配慮を説明する",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_img"]
+      },
+      {
+        title: "住所や電話番号の書き方がページごとに違うと困る理由：地図とホームページのそろえ方",
+        category: "Googleマップ／Googleビジネスプロフィール",
+        target: "移転や電話番号の変更をした、または複数の媒体に情報を載せている福祉事業所の担当者",
+        keyword: "事業所 住所 電話番号 表記 統一 Googleマップ",
+        reason: "古い番号や名前が残っていると、問い合わせをする人が迷うため",
+        angle: "名前・住所・電話番号を確かめる場所の一覧（ホームページの下の部分、アクセス、問い合わせ、地図、SNS、パンフレットなど）と、正しい1つを決めてそろえる手順を説明する",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_guide", "g_local"]
+      },
+      {
+        title: "「地域名＋サービス名」で見つけてもらうために：福祉事業所のホームページに書いておきたい言葉",
+        category: "SEO",
+        target: "事業所名を知らない人にも見つけてもらいたい福祉事業所の担当者",
+        keyword: "地域名 就労支援 グループホーム 検索 ホームページ",
+        reason: "事業所の名前だけで、地域やサービスの種類が文章で書かれていないことがあるため",
+        angle: "探す人が使う言葉（地域、サービスの種類、対象となる方、送迎や見学など）を、題名・見出し・本文に自然に書く方法を説明する。言葉を並べるだけの書き方は避けること、順位は約束できないことも伝える",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_title", "g_helpful", "g_rank"]
+      },
+      {
+        title: "お問い合わせフォームに個人情報の説明は必要？福祉事業所のホームページに書いておきたいこと",
+        category: "ホームページ改善",
+        target: "ホームページに問い合わせフォームを置いている福祉事業所の担当者",
+        keyword: "問い合わせフォーム プライバシーポリシー 必要 福祉",
+        reason: "相談の内容には体調や障害に関わることが書かれる場合があり、使い道を示す大切さが高いため",
+        angle: "フォームで受け取る前に使い道を示すこと、トップページからすぐ行ける場所に置くこと、必要以上のことを聞かない工夫を説明する。法律の個別の判断はせず、くわしくは個人情報保護委員会のガイドラインで確かめるよう案内する",
+        service: "ホームページ無料診断",
+        sourceKeys: ["ppc"]
+      },
+      {
+        title: "制作会社に頼む前に自分でできるホームページ診断：確かめる順番と結果の見方",
+        category: "ホームページ改善",
+        target: "ホームページを直したいが、どこから手をつければよいか分からない福祉事業所の担当者",
+        keyword: "ホームページ 診断 自分で 福祉事業所",
+        reason: "全部を作り直さなくても、一部を直せば済む場合があるため",
+        angle: "検索に出るか、スマホで読めるか、速さ、連絡先の正しさを順に確かめる手順と、点数だけで判断せず困っている人が目的を果たせるかで優先順位を決める考え方を説明する",
+        service: "ホームページ無料診断",
+        sourceKeys: ["g_site", "g_psi", "g_helpful"]
+      }
+    ]
+  },
   {
     id: "shougai-nenkin-2026-12",
-    label: "障害年金の特集（12/18〜1/7。12/25にうえはらさんの判断で延長）",
+    label: "障害年金の特集（12/18〜。12/28からはホームページの困りごと特集を先に書き、残りはそのあとに続ける）",
     start: "2026-12-18",
-    end: "2027-01-07",
+    end: "2027-01-24",
     category: "障害年金",
     cta: {
       heading: "障害年金の対象になりそうか、3分の簡易診断で目安を確かめてみませんか。",
@@ -328,9 +597,10 @@ function campaignById(id) {
   return CAMPAIGNS.find(campaign => campaign.id === id) || null;
 }
 
-function activeCampaign(localDate, campaigns = CAMPAIGNS) {
-  if (typeof localDate !== "string") return null;
-  return campaigns.find(campaign => campaign.start <= localDate && localDate <= campaign.end) || null;
+// その日に有効な特集。上にあるものほど優先する。
+function activeCampaigns(localDate, campaigns = CAMPAIGNS) {
+  if (typeof localDate !== "string") return [];
+  return campaigns.filter(campaign => campaign.start <= localDate && localDate <= campaign.end);
 }
 
 const normalizeTitle = text => String(text || "").normalize("NFKC").replace(/\s+/g, "");
@@ -342,9 +612,9 @@ function nextCampaignTopic(campaign, existingTitles = []) {
   if (!entry) return null;
   const { sourceKeys, consultNote, ...topic } = entry;
   return {
-    topic: { ...topic, category: campaign.category },
+    topic: { ...topic, category: topic.category || campaign.category },
     sources: sourceKeys.map(key => {
-      const source = NENKIN_SOURCES[key];
+      const source = SOURCES[key];
       if (!source) throw new Error("Unknown campaign source: " + key);
       return { ...source };
     })
@@ -360,4 +630,4 @@ function campaignSection(id, topicTitle = null) {
   return `\n\n${campaign.guideSection.replace("{{CONSULT_NOTE}}", note)}`;
 }
 
-module.exports = { CAMPAIGNS, NENKIN_SOURCES, activeCampaign, campaignById, nextCampaignTopic, campaignSection };
+module.exports = { CAMPAIGNS, SOURCES, activeCampaigns, campaignById, nextCampaignTopic, campaignSection };
