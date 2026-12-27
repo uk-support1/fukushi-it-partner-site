@@ -65,3 +65,27 @@ test("robots.txt でAIのロボットを断っているかを見分ける", () =
   assert.equal(isBlocked("User-agent: GPTBot\nDisallow: /", "OAI-SearchBot"), false);
   assert.equal(isBlocked("", "OAI-SearchBot"), false);
 });
+
+test("確認メール：1回の診断に1通だけ。おかしなアドレスや、上限をこえた分は送らない", () => {
+  const sent = [];
+  const cache = {};
+  const props = {};
+  const box = vm.createContext({
+    console,
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    CacheService: { getScriptCache: () => ({ get: key => cache[key] || null, put: (key, value) => { cache[key] = value; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: key => props[key] || null, setProperty: (key, value) => { props[key] = value; } }) },
+    Utilities: { formatDate: () => "20261227" },
+    MailApp: { sendEmail: mail => sent.push(mail) }
+  });
+  vm.runInContext(read("docs/homepage-check/Code.gs"), box);
+  box.scoreFor = () => 84;
+  for (const email of ["", "a", "a@b", "a@example.com,b@example.com", "a@example.com\nBcc: b@example.com", "<a@example.com>"]) assert.equal(box.confirmByMail("id0", email), false, email);
+  assert.equal(box.confirmByMail("id1", "a@example.com"), true);
+  assert.equal(box.confirmByMail("id1", "b@example.com"), false, "同じ診断から2通目");
+  assert.equal(box.confirmByMail("id2", "A@example.com"), false, "同じアドレスに2通目");
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].body, /診断の点数：84点/);
+  for (let i = 0; i < 100; i++) box.confirmByMail("x" + i, "x" + i + "@example.com");
+  assert.equal(sent.length, 40);
+});

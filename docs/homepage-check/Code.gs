@@ -4,12 +4,14 @@
  *
  * - 入力されたURLのページを読みに行き、診断に使う材料を返す
  * - いつ・どのサイトが調べられたかを「診断履歴」シートに1行ずつ残す
+ * - 相談した方に、受け付けたことを知らせる確認メールを自動で送る
  * - 表示速度は PageSpeed Insights で測る（スクリプト プロパティ PSI_KEY があるときだけ）
  */
 var SHEET = '診断履歴';
 var HEADERS = ['日時', '診断ID', '調べたサイト', '総合点', '評価', '各軸の点数', 'いちばんの課題', '見せた提案', '相談ボタン', 'メール申し込み', '端末', '状況'];
 var COL = { total: 4, grade: 5, axes: 6, issue: 7, offer: 8, click: 9, sent: 10, state: 12 };
 var MAX_HTML = 1500000;   // 1ページで受け取る文字数の上限
+var MAX_MAIL_PER_DAY = 40; // 確認メールの1日の上限（いたずら対策）
 var MAX_PER_HOUR = 150;   // 全体で1時間に受け付ける診断の上限（いたずら対策）
 
 /** 最初に1回だけ実行する。シートと集計を用意する */
@@ -170,7 +172,67 @@ function record(req) {
       sheet.getRange(row, COL.sent).setValue('○');
     }
   });
-  return { ok: done };
+  return { ok: done, mailed: done && req.type === 'sent' ? confirmByMail(req.id, req.email) : false };
+}
+
+/* ---------- 5. 相談した方への確認メール ---------- */
+// 他人のアドレスを入れるいたずらに使われないように、次の決まりにする
+// ・本文は決まった文と点数だけ（入力された文字やURLは入れない）
+// ・1回の診断につき1通、同じアドレスには6時間に1通、全体で1日 MAX_MAIL_PER_DAY 通まで
+function confirmByMail(id, value) {
+  var email = String(value || '').trim();
+  if (email.length > 200 || !/^[^\s@,;<>"']+@([a-z0-9-]+\.)+[a-z]{2,}$/i.test(email)) return false;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var cache = CacheService.getScriptCache();
+    var props = PropertiesService.getScriptProperties();
+    var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+    var used = String(props.getProperty('MAIL_COUNT') || '').split(':');
+    var count = used[0] === today ? Number(used[1]) : 0;
+    var address = 'mail:' + email.toLowerCase();
+    if (count >= MAX_MAIL_PER_DAY || cache.get('mailed:' + id) || cache.get(address)) return false;
+    MailApp.sendEmail({ to: email, name: '福祉ITパートナー', subject: MAIL_SUBJECT, body: mailBody(scoreFor(id)) });
+    cache.put('mailed:' + id, '1', 21600);
+    cache.put(address, '1', 21600);
+    props.setProperty('MAIL_COUNT', today + ':' + (count + 1));
+    return true;
+  } catch (err) {
+    console.error(err); // メールが送れなくても、相談の受付は成功として扱う
+    return false;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function scoreFor(id) {
+  var score = 0;
+  update(id, function (row) { score = Number(logSheet().getRange(row, COL.total).getValue()) || 0; });
+  return score;
+}
+
+var MAIL_SUBJECT = '【福祉ITパートナー】お問い合わせありがとうございます';
+function mailBody(score) {
+  return [
+    'お問い合わせありがとうございます。',
+    '福祉ITパートナーの上原です。',
+    '',
+    'ホームページ無料診断からのご相談を受け付けました。',
+    '診断の結果を確認して、このメールアドレスにご連絡します。',
+    ''
+  ].concat(score ? ['診断の点数：' + score + '点（100点中）', ''] : [], [
+    'ご相談は無料です。直すかどうかは、ご相談のあとで決めていただけます。',
+    '',
+    '気になっていることや、お伝えになりたいことがあれば、',
+    'このメールにそのままご返信ください。',
+    '',
+    '※このメールは自動でお送りしています。',
+    '　お心当たりのない場合は、お手数ですが削除をお願いします。',
+    '',
+    '――――――――――',
+    '福祉ITパートナー',
+    'https://fukushi-it-partner.com/'
+  ]).join('\n');
 }
 
 /* ---------- 共通 ---------- */
