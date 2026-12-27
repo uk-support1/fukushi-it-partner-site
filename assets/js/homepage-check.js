@@ -4,8 +4,8 @@
 (function () {
   "use strict";
 
-  // Apps Script のウェブアプリURL（docs/homepage-check/README.md の手順で発行）。空の間は受付を止める
-  var ENDPOINT = "";
+  // Apps Script のウェブアプリURL（docs/homepage-check/README.md の手順で発行）。空にすると受付を止める
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbygJW_5dxOZKkgp8OpYDkMY_x51BlPO3bfS9m46yY0epxZUfS6qs87QknQwJVLwFF0/exec";
 
   var Engine = window.HomepageCheckEngine;
   var samples = window.HOMEPAGE_CHECK_SAMPLES || null;
