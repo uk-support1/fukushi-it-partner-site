@@ -28,7 +28,7 @@
 
 ## 受付を始めるとき
 
-- 金額を出すかどうかを決める（`homepage-check.html` の `data-price`。`on` で出す、`off` で出さない）。金額は上原さんの確認をとる
+- 金額は出す（2026-12-27 上原さん決定。3,000円・5,000円・お見積もり）。出さないときは `homepage-check.html` の `data-price` を `off` にする
 - `ENDPOINT` を入れる
 - `homepage-check.html` の `noindex` を外す
 - `scripts/generate-blog.js` の `STATIC_PAGES` に追加する
