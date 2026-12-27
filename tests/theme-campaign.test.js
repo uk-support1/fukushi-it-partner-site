@@ -54,6 +54,22 @@ test("先の特集を書き終えたら、同じ日から次の特集のテー�
   assert.equal(await run(()=>done),campaign.topics[0].title);
 });
 
+test("特集が重なる期間の定時実行は、特集ごとに1日1本ずつ書き、2本そろえばその日は何もしない",async t=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"fukushi-campaign-two-"));
+  t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+  const write=(id,date)=>fs.writeFileSync(path.join(directory,id+date+".md"),`---\ntype: column\ntitle: ${id}${date}\ndate: "${date}"\nimage: assets/images/logo.png\npublished: true\nslug: ${id}${date}\ncampaign: ${id}\n---\n\n本文\n`);
+  const run=async(load=()=>[])=>{let title=null;
+    try{return (await prepareDailyBlog({env:{...env,DAILY_BLOG_EVENT_NAME:"schedule"},now:new Date("2026-12-28T03:17:00Z"),campaigns:CAMPAIGNS,load,articlesDir:directory,
+      request:async args=>{title=args.input.topic.title;throw new Error("stop");}})).status;}catch{return title;}};
+  write(homepage.id,"2026-12-27"); // 前日の記事は数えない
+  assert.equal(await run(),homepage.topics[0].title);
+  write(homepage.id,"2026-12-28");
+  assert.equal(await run(),campaign.topics[0].title);
+  assert.equal(await run(()=>campaign.topics.map((item,i)=>({title:item.title,slug:"n"+i}))),"already_published_today","片方を書き終えたあとは1日1本");
+  write(campaign.id,"2026-12-28");
+  assert.equal(await run(),"already_published_today");
+});
+
 test("特集のテーマは公開済みのタイトルを飛ばして上から順に選び、全部書き終えたら null",()=>{
   const first=nextCampaignTopic(campaign,[]);
   assert.equal(first.topic.title,campaign.topics[0].title);

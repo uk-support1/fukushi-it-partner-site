@@ -55,7 +55,8 @@ test("Workflow keeps 06:17 JST schedule and connects draft, publish and Pages de
   const workflow=YAML.parse(fs.readFileSync(path.join(ROOT,".github/workflows/daily-blog.yml"),"utf8"));
   assert.equal(workflow.on.schedule[0].cron,"17 21 * * *");
   assert.equal(workflow.on.schedule[1].cron,"17 0 * * *");
-  assert.equal(workflow.on.schedule.length,2);
+  assert.equal(workflow.on.schedule[2].cron,"17 3 * * *");
+  assert.equal(workflow.on.schedule.length,3);
   assert.equal(workflow.on.workflow_dispatch.inputs.continuous_trial.type,"boolean");
   assert.equal(workflow.on.workflow_dispatch.inputs.continuous_trial.default,false);
   assert.deepEqual(workflow.permissions,{contents:"write"});

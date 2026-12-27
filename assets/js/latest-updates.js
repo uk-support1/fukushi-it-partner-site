@@ -4,6 +4,7 @@
  * 更新されるため、ページ側の書き換えは不要（assets/js/main.js が、この JS を読み込む）。
  * <body data-updates-category="障害年金"> のように分類を書いたページでは、代わりに、その分類の
  * お役立ち情報だけを全部出す（特集記事の一覧。記事が増えると自動で増える）。
+ * ほかの分類の記事も並べたいときは、data-updates-extra に記事のslugを空白で区切って書く。
  * 通信に失敗したときは何も表示しない（ページの表示や操作には影響しない）。 */
 (function () {
   "use strict";
@@ -17,6 +18,7 @@
   if (body.classList.contains("lp-shell") || body.classList.contains("jlp-body")) return;
 
   var category = body.getAttribute("data-updates-category") || ""; // 特集ページだけにある
+  var extra = (body.getAttribute("data-updates-extra") || "").split(/\s+/).filter(Boolean);
   var root = new URL("../../", script.src).href; // サイトのルート（blog/ 配下のページでも同じ）
 
   function load(path, kind) {
@@ -29,6 +31,7 @@
         return (Array.isArray(list) ? list : []).map(function (item) {
           return {
             kind: kind,
+            slug: String(item.slug || ""),
             title: String(item.title || ""),
             date: String(item.date || ""),
             category: String(item.category_label || ""),
@@ -63,7 +66,7 @@
     var head = el("div", "latest-updates-head");
     var titleBox = el("div", "latest-updates-titlebox");
     titleBox.appendChild(el("span", "latest-updates-badge", category ? "全" + items.length + "本" : "毎日更新"));
-    var title = el("h2", "latest-updates-title", category ? category + "の特集記事" : "お役立ち情報を更新しました");
+    var title = el("h2", "latest-updates-title", category ? category + (extra.length ? "を解決する記事" : "の特集記事") : "お役立ち情報を更新しました");
     title.id = "latest-updates-title";
     titleBox.appendChild(title);
     head.appendChild(titleBox);
@@ -120,7 +123,7 @@
         .concat(res[1] || [])
         .filter(validDate)
         .filter(function (item) {
-          return !category || item.category === category;
+          return !category || item.category === category || extra.indexOf(item.slug) !== -1;
         })
         .map(function (item, index) {
           item.order = index; // 同じ日付のときは、元の並び（お役立ち情報が先）を保つ

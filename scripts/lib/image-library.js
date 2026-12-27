@@ -21,6 +21,7 @@ const NEAR_CATEGORIES = {
   subsidy: ["welfare", "dx"], security: ["dx"]
 };
 const JAPANESE_CATEGORIES = {
+  "ホームページの困りごと": "web",
   "AI活用": "ai", "IT活用": "dx", "業務効率化": "dx", "補助金活用": "subsidy",
   "採用": "recruit", "ホームページ制作": "web", "Googleマップ／Googleビジネスプロフィール": "seo"
 };

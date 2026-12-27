@@ -11,7 +11,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\
 const { isPublicFile } = require("../scripts/prepare-pages");
 
 // ---- a tiny fake DOM, just enough to run assets/js/latest-updates.js without a browser ----
-function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, category = null }) {
+function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, category = null, extra = null }) {
   class El {
     constructor(tag) { this.tagName = tag; this.children = []; this.className = ""; this.attrs = {}; this._text = ""; this.id = ""; this.href = ""; this.rel = ""; }
     setAttribute(k, v) { this.attrs[k] = v; }
@@ -27,7 +27,7 @@ function makeEnv({ scriptSrc, bodyClasses = [], files, withObserver = false, cat
   const requested = [];
   const document = {
     currentScript: { src: scriptSrc },
-    body: { getAttribute: k => (k === "data-updates-category" ? category : null), classList: { contains: c => bodyClasses.includes(c) } },
+    body: { getAttribute: k => ({ "data-updates-category": category, "data-updates-extra": extra })[k] || null, classList: { contains: c => bodyClasses.includes(c) } },
     head,
     createElement: tag => new El(tag),
     querySelector(sel) {
@@ -118,6 +118,21 @@ test("特集ページ：指定した分類のお役立ち情報だけを、6件�
   // 障害年金ページの指定と、記事データの分類名が一致している
   const category = read("shougai-nenkin.html").match(/<body[^>]* data-updates-category="([^"]+)"/)[1];
   assert.ok(JSON.parse(read("data/blog-index.json")).some(item => item.category_label === category));
+});
+
+test("診断ページ：困りごとの記事に、指定したほかの分類の記事を足して並べる", async () => {
+  const [, category, extra] = read("homepage-check.html").match(/<body data-updates-category="([^"]+)" data-updates-extra="([^"]+)"/);
+  const slugs = extra.split(" ");
+  const index = JSON.parse(read("data/blog-index.json"));
+  for (const slug of slugs) assert.ok(index.some(item => item.slug === slug), slug);
+  assert.equal(require("../scripts/lib/theme-campaign").campaignById("homepage-check-2026-12").category, category);
+  const env = await run({
+    scriptSrc: "https://example.test/assets/js/latest-updates.js", category, extra,
+    files: { "data/blog-index.json": [blog("new", "2026-12-28", "新しい記事", { category_label: category }), blog("other", "2026-12-28", "関係ない記事"), blog(slugs[0], "2026-01-08", "前からの記事")] }
+  });
+  const section = env.footerBox.find("latest-updates")[0];
+  assert.deepEqual(section.find("latest-updates-link").map(a => a.textContent), ["新しい記事", "前からの記事"]);
+  assert.equal(section.find("latest-updates-title")[0].textContent, category + "を解決する記事");
 });
 
 test("新着欄：片方のデータが取れなくても、取れた分を出す。両方失敗したら何も出さない", async () => {
