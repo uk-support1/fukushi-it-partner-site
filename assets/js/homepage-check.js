@@ -58,8 +58,8 @@
   }
   // 履歴の記録に失敗しても、診断や相談は止めない
   function record(type, extra) {
-    if (samples || !current || !current.id) return;
-    call(Object.assign({ action: "record", type: type, id: current.id }, extra), 30000).catch(function () {});
+    if (samples || !current || !current.id) return Promise.resolve({});
+    return call(Object.assign({ action: "record", type: type, id: current.id }, extra), 30000).catch(function () { return {}; });
   }
 
   function cleanUrl(value) {
@@ -352,10 +352,10 @@
     $("hc-price-note").textContent = offer.price
       ? "原則この金額で対応します。表示価格がお支払いの総額です。消費税はかかりません。サイトの作りによってできない場合は、料金をいただく前にお伝えします。"
       : "今の作りを確認してから、金額をお伝えします。お見積もりは無料です。";
-    $("hc-mail-lead").textContent = priced && offer.price
-      ? "メールアドレスだけで申し込めます。作業の前に内容を確認するので、この時点で料金はかかりません。"
+    $("hc-mail-lead").textContent = priced
+      ? "メールアドレスだけで、無料で相談できます。頼むかどうかは、相談のあとで決めて大丈夫です。"
       : "メールアドレスだけで、くわしい診断と改善のご提案を無料でお送りします。";
-    $("hc-mail-send").textContent = priced && offer.price ? yen(offer.price) + "で直したい" : "無料で提案を受け取る";
+    $("hc-mail-send").textContent = priced ? "まずは無料で相談する" : "無料で提案を受け取る";
     $("hc-field-id").value = current.id;
     $("hc-field-summary").value = summary();
   }
@@ -381,6 +381,7 @@
   function resetMail() {
     mail.hidden = false;
     $("hc-mail-done").hidden = true;
+    $("hc-mail-sent").hidden = true;
     $("hc-mail-error").hidden = true;
   }
   mail.addEventListener("submit", function (e) {
@@ -399,7 +400,8 @@
       .then(function (r) {
         if (!r.ok) { mail.submit(); return; } // 画面からの送信が断られたときは、通常の送信に切りかえる
         finish();
-        record("sent");
+        // 確認メールを送れたときだけ、そのことを画面でも知らせる
+        record("sent", { email: $("hc-email").value.trim() }).then(function (saved) { $("hc-mail-sent").hidden = !saved.mailed; });
         track("homepage_check_mail_submit");
       })
       .catch(function () {

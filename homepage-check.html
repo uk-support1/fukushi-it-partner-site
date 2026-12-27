@@ -173,15 +173,16 @@
             <input type="hidden" name="診断の結果" id="hc-field-summary">
             <input type="hidden" name="診断ID" id="hc-field-id">
             <input type="hidden" name="ご希望のサービス" value="ホームページ無料診断">
-            <input type="hidden" name="_subject" value="【福祉ITパートナー】ホームページ無料診断からの申し込み">
+            <input type="hidden" name="_subject" value="【福祉ITパートナー】ホームページ無料診断からの相談">
             <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
             <button type="submit" class="btn btn-accent" id="hc-mail-send"></button>
             <p class="hc-error" id="hc-mail-error" role="alert" hidden>送信に失敗しました。お手数ですが、時間をおいてもう一度お試しください。</p>
           </form>
           <div class="hc-mail-done" id="hc-mail-done" tabindex="-1" hidden>
             <img src="assets/images/buhio/motion/cheer.webp" alt="" width="96" height="96">
-            <p><strong>お申し込みありがとうございます。</strong></p>
+            <p><strong>ご相談ありがとうございます。</strong></p>
             <p>内容を確認して、メールでご連絡します。</p>
+            <p id="hc-mail-sent" role="status" hidden>確認のメールをお送りしました。届かないときは、迷惑メールのフォルダもご確認ください。</p>
           </div>
         </div>
       </div>
