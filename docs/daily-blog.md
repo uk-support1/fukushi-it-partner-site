@@ -94,6 +94,7 @@ GitHub ActionsではSettings → Secrets and variables → Actionsで、Reposito
 GitHubの起動は1日3回（予定は06:17・09:17・12:17。実際は数時間遅れることがあります）で、1回に1本ずつ書き、3回目は抜けたときの予備です。
 
 - 期間が重なる特集は、`CAMPAIGNS` で上にあるものがその日の1本目になります。特集ごとの1日1本の判定は、記事の `campaign` と日付で行います（定時実行だけ）。
+- 記事一覧の小さい写真は `assets/images/blog-library/thumb`（480×300のWebP）です。`hero` に写真を足したら同じ名前で作ります（ないときは元の写真が出ます）。
 - 分類は「ホームページの困りごと」です。診断ページの一番下に、この分類の記事と、`data-updates-extra` に書いた以前の記事が自動で並びます（`assets/js/latest-updates.js`）。
 - 事実の根拠は `HOMEPAGE_SOURCES`（Google・OpenAI・個人情報保護委員会などの公式ページの要約）だけです。
 - 本文のあとの案内と、ページ下のボタンは無料診断へ向けます。
