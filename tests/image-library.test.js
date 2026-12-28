@@ -291,6 +291,18 @@ test("the committed inline library is content-classified, cataloged, semantic-sa
   assert.notEqual(repeated.hash, selected.hash);
 });
 
+test("a hero falls back to an unused, still related image when the best matches were all used recently", () => {
+  // 回帰テスト：障害年金の特集で福祉の写真が続けて使われ、次の記事が直近20本と同じ写真になって公開が止まった（2026-12-28）。
+  const profile = articleImageProfile({ title: "福祉事業所のホームページが検索に出てこない", category: "ホームページの困りごと" });
+  const best = { path: "welfare.png", hash: "w", category: "welfare", series: "w1", scene: "福祉支援", tags: ["福祉", "支援", "相談"], themes: ["welfare"] };
+  const related = { path: "web.png", hash: "h", category: "web", series: "h1", scene: "Webサイト活用", tags: [], themes: ["web"] };
+  const history = [{ image: "other.png", hash: "o", series: "o1" }, { image: best.path, hash: best.hash, series: best.series, category: "welfare" }];
+  const options = { category: "ホームページの困りごと", candidates: [best, related], profile, recentLimit: 20, diversifyHero: true };
+  assert.equal(images.selectImage({ ...options, history: [] }).hash, "w");
+  assert.equal(images.selectImage({ ...options, history }).hash, "h");
+  assert.equal(images.selectImage({ ...options, candidates: [best], history }).hash, "w", "ほかになければ使い回す");
+});
+
 test("published heroes are hash-unique within the recent window, and the latest ten inline images are hash-unique", () => {
   const root = path.resolve(__dirname, "..");
   const articlesDir = path.join(root, "content", "articles");

@@ -79,7 +79,10 @@ function articleImage(category, { root = path.join(__dirname, ".."), articlesDir
   let candidates = imageLibrary.discoverImages({ root, kind });
   if (asOfDate && kind === "hero") {
     const later = fullHistory.filter(use => use.date && use.date > asOfDate);
-    const neighbours = [imageHistory[0], later[later.length - 1]].filter(Boolean);
+    // 1日に2本出す日は、同じ日の記事と前の日の記事のどちらの隣にも並びうるので、両方と離す。
+    const sameDay = imageHistory.filter(use => use.date === asOfDate);
+    const before = imageHistory.find(use => use.date !== asOfDate);
+    const neighbours = [...sameDay, before, later[later.length - 1]].filter(Boolean);
     const apart = candidates.filter(candidate => neighbours.every(use => {
       const known = candidates.find(other => imageLibrary.sameImage(other, use));
       return !imageLibrary.sameImage(candidate, use) && (!use.series || candidate.series !== use.series) &&

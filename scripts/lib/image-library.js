@@ -184,6 +184,12 @@ function selectImage({ category, candidates, history = [], recentLimit = RECENT_
     }
     const recentFree = semanticPool.filter(candidate => !recent.some(use => sameImage(candidate, use)));
     let eligible = recentFree.length ? recentFree : semanticPool;
+    if (diversifyHero && !recentFree.length) {
+      // 記事一覧の写真（ヒーロー）：内容に最も合う画像が直近で使い切られていたら、少しでも内容に合う未使用の画像、
+      // それもなければ除外テーマ以外の未使用の画像へ広げる。直近の画像の使い回しは最後の手段。
+      const unusedOf = list => list.filter(candidate => !recent.some(use => sameImage(candidate, use)));
+      eligible = [meaningful, pool].map(unusedOf).find(list => list.length) || semanticPool;
+    }
     if (!reuseWhenExhausted && !recentFree.length) {
       // テーマに合う候補が直近で使い切られていても、ほかのカテゴリに適切な未使用画像があればそちらを使う。
       eligible = pool.filter(candidate => !recent.some(use => sameImage(candidate, use)));
