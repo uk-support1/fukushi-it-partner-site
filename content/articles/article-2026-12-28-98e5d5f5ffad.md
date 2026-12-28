@@ -56,7 +56,7 @@ inline_image_selection:
     - recruit
     - seo
   allowTechnology: true
-published: false
+published: true
 description: 福祉事業所のホームページを作ったのに、事業所名で検索しても出てこないときの主な原因と、ご自身でできる確かめ方や直し方をやさしく解説します。
 slug: article-2026-12-28-98e5d5f5ffad
 buhio:
