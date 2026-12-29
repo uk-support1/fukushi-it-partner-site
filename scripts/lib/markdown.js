@@ -92,7 +92,8 @@ function createParser(depth, emphasis = []) {
 // Gemini sometimes writes decoration hints inline as "[marker:...]" despite the
 // emphasis array. New drafts drop the wrapper (the emphasis array decorates the words);
 // already-published articles render the tag as the decoration it asked for.
-const INLINE_DECORATION_TAG=/\[(?:marker|strong|notice)\s*[:：]\s*([^\]\n]+?)\s*\]/g;
+// 名前は毎回同じとは限らない（2026-12-29に "[emphasis:...]" が本文に出た）ので、ありうる言い方をまとめて外す。
+const INLINE_DECORATION_TAG=/\[(?:marker|strong|notice|emphasis|em|bold|highlight|mark|underline|important|note|warning)\s*[:：]\s*([^\]\n]+?)\s*\]/g;
 function stripInlineDecorationTags(body) {
   return String(body||"").replace(INLINE_DECORATION_TAG,"$1");
 }
@@ -107,7 +108,7 @@ function assertNoMarkdownLeak(html) {
   // Code examples may legitimately show syntax. Check reader-visible prose, not URLs/attributes.
   const prose=html.replace(/<(script|style|pre|code)\b[^>]*>[\s\S]*?<\/\1>/gi,"")
     .replace(/<[^>]+>/g,"\n");
-  if(/(?:^|\s)\\?#{1,6}\s|[*`]|==[^=\n]+==|\[(?:marker|strong|notice)\s*[:：]|^\s*\+\s+\S/m.test(prose)) {
+  if(/(?:^|\s)\\?#{1,6}\s|[*`]|==[^=\n]+==|\[(?:marker|strong|notice|emphasis|em|bold|highlight|mark|underline|important|note|warning)\s*[:：]|^\s*\+\s+\S/m.test(prose)) {
     throw Error("UNRENDERED_ARTICLE_MARKDOWN");
   }
 }
