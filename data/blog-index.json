@@ -1,6 +1,18 @@
 [
   {
     "type": "column",
+    "category_label": "ホームページの困りごと",
+    "title": "LINEでホームページのURLを送ると写真が出ない：表示されるしくみと直し方",
+    "date": "2026-12-29",
+    "image": "assets/images/blog-library/hero/hero-welfare-001.png",
+    "image_alt": "",
+    "object_position": "65% 50%",
+    "description": "福祉事業所のホームページのURLをLINEで送ったときに写真や説明が出ない原因と、OGP設定の仕組みや直し方、制作会社への伝え方をやさしく解説します。",
+    "excerpt": "福祉事業所のホームページのURLをLINEで送ったときに写真や説明が出ない原因と、OGP設定の仕組みや直し方、制作会社への伝え方をやさしく解説します。",
+    "slug": "article-2026-12-29-cd4d0b6048f3"
+  },
+  {
+    "type": "column",
     "category_label": "障害年金",
     "title": "初診の病院が閉院した・カルテがないときの障害年金：第三者証明と参考資料",
     "date": "2026-12-28",
