@@ -180,10 +180,12 @@ test("inline [marker:]/[strong:]/[notice:] tags render as decorations, never as 
   assert.match(html, /<div class="article-notice" role="note"><p>注意してほしい段落です。<\/p><\/div>/);
   assertNoMarkdownLeak(html);
   assert.equal(stripInlineDecorationTags("前[marker:大事]後"), "前大事後");
+  assert.equal(stripInlineDecorationTags("前[emphasis:大事]。[bold：強く]"), "前大事。強く");
+  assert.throws(() => assertNoMarkdownLeak("<p>前[emphasis:大事]後</p>"));
 });
 
 test("published articles never show [marker:] style tags", () => {
   for (const file of fs.readdirSync(path.join(ROOT, "blog")).filter(f => f.endsWith(".html"))) {
-    assert.doesNotMatch(text(path.join(ROOT, "blog"), file), /\[(?:marker|strong|notice)\s*[:：]/, file);
+    assert.doesNotMatch(text(path.join(ROOT, "blog"), file), /\[(?:marker|strong|notice|emphasis|em|bold|highlight|mark|underline|important|note|warning)\s*[:：]/, file);
   }
 });
