@@ -1314,19 +1314,29 @@ a:hover > * > .h2-arrow-link {
 
 /* 制作実績ページ：お客様の声（コンパクトなカードを並べる） */
 .w2-voices-section { background: var(--cream-100, #fbf7ef); }
-.w2-voices { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 8px; }
-.w2-voice { background: #fff; border-radius: var(--radius-lg, 20px); box-shadow: 0 10px 26px rgba(31, 77, 60, 0.08); padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.w2-voices-btns { justify-content: center; margin-bottom: 6px; }
+.w2-voices-marquee { padding: 10px 0 26px; }
+.w2-voices-marquee:focus-visible { outline: 3px solid var(--orange-500); outline-offset: -3px; }
+.w2-voices { list-style: none; align-items: stretch; margin: 0; padding: 0; }
+.w2-voice { flex: 0 0 330px; margin: 0 9px; background: #fff; border-radius: var(--radius-lg, 20px); box-shadow: 0 10px 26px rgba(31, 77, 60, 0.08); padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
 .w2-voice-stars { display: flex; align-items: center; gap: 8px; color: var(--orange-500); font-size: 1rem; letter-spacing: 0.08em; line-height: 1; }
 .w2-voice-stars b { font-size: 0.82rem; font-weight: 800; color: var(--green-900); letter-spacing: 0; }
 .w2-voice-text { margin: 0; flex: 1; }
 .w2-voice-text p { font-size: 0.86rem; line-height: 1.8; color: var(--text-900, #2f3a36); }
+.w2-voices-all { max-width: 820px; margin: 0 auto 20px; background: #fff; border-radius: var(--radius-md); }
+.w2-voices-all summary { padding: 14px 20px; font-size: 0.9rem; font-weight: 700; color: var(--green-700); text-align: center; cursor: pointer; }
+.w2-voices-all summary:focus-visible { outline: 3px solid var(--orange-500); outline-offset: 2px; border-radius: var(--radius-md); }
+.w2-voices-all ul { list-style: none; margin: 0; padding: 0 22px 10px; }
+.w2-voice-full { padding: 18px 0; border-top: 1px dashed rgba(31, 77, 60, 0.18); }
+.w2-voice-full .w2-voice-who { padding: 0 0 8px; border: 0; }
+.w2-voice-reply { margin-top: 12px; padding: 12px 16px; background: var(--green-100); border-radius: 12px; font-size: 0.82rem; line-height: 1.8; }
+.w2-voice-reply-by { font-weight: 800; color: var(--green-700); }
 .w2-voice-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 10px; border-top: 1px dashed rgba(31, 77, 60, 0.18); font-size: 0.74rem; color: var(--text-600); }
 .w2-voice-name { font-weight: 800; color: var(--green-900); }
 .w2-voice-meta::before { content: "／"; margin-right: 4px; opacity: 0.6; }
 .w2-voice-src { margin-left: auto; font-weight: 700; color: var(--green-700); background: var(--green-100); border-radius: 999px; padding: 1px 10px; }
 @media (max-width: 600px) {
-  .w2-voices { grid-template-columns: 1fr; gap: 12px; }
-  .w2-voice { padding: 14px 16px 12px; }
+  .w2-voice { flex-basis: 272px; margin: 0 6px; padding: 14px 16px 12px; }
   .w2-voice-text p { font-size: 0.82rem; }
 }
 /* アプリ開発カード：ここならの評価（★） */
