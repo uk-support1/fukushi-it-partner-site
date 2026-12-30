@@ -98,6 +98,13 @@ function toSiteImagePath(imgPath, depth) {
 
 const { markdownBodyToHtml } = require("./markdown");
 
+// お役立ち情報の一覧の並び順：新しい日付が先、同じ日はslugの昇順。
+// 写真選び（隣の記事と似た写真を避ける）も同じ順で「隣」を判断するため、必ずこの関数を共用する。
+function compareNewestFirst(a, b) {
+  if (a.date !== b.date) return String(a.date) < String(b.date) ? 1 : -1;
+  return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+}
+
 function loadArticles(directory = ARTICLES_DIR) {
   // Validate every managed article before any generated file is written/deleted.
   return fs.readdirSync(directory).filter(f => /\.md$/i.test(f)).map(filename => {
@@ -205,6 +212,7 @@ module.exports = {
   inlineMarkdown: inlineMarkdown,
   markdownBodyToHtml: markdownBodyToHtml,
   toSiteImagePath: toSiteImagePath,
+  compareNewestFirst: compareNewestFirst,
   loadArticles: loadArticles,
   getLegacyArticleMeta: getLegacyArticleMeta,
   categoryLabelOf: categoryLabelOf,

@@ -141,6 +141,19 @@ test("blog index uses the Markdown hero without reselecting it", t => {
   assert.deepEqual(index.map(entry => entry.object_position), ["50% 50%", "50% 50%"]);
 });
 
+test("the image history lists same-day articles in the same order as the blog index", t => {
+  // 回帰テスト：同じ日の記事の並びが写真選びと一覧で逆だったため、2本出した日の翌日の記事が
+  // 一覧で隣になる記事と同じ系統の写真になり、npm test が失敗した（2026-12-30）。
+  const value = fixture(t);
+  const published = [["b-post", "2026-12-29"], ["a-post", "2026-12-29"], ["c-post", "2026-12-28"], ["d-post", "2026-12-30"]];
+  for (const [slug, date] of published) article(value.articles, slug, date, "assets/images/blog-library/hero/hero-welfare-01.webp", "welfare");
+  const history = images.usageHistory({ root: value.root, articlesDir: value.articles }).map(use => use.article);
+  const index = buildBlogIndex(published.map(([slug, date]) => ({ slug, body: "本文",
+    data: { published: true, date, category_label: "福祉", title: slug, image: "same.jpg" } })), value.root).map(entry => entry.slug);
+  assert.deepEqual(index, ["d-post", "a-post", "b-post", "c-post"]);
+  assert.deepEqual(history, index);
+});
+
 test("semantic profiles exclude unrelated strong themes and still choose a matching unused image", () => {
   const candidates = [
     { path: "welfare.png", category: "welfare", series: "support", hash: "a", tags: ["福祉", "支援", "相談"], scene: "福祉支援", themes: ["welfare"], technology_level: "none" },

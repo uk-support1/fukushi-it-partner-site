@@ -16,7 +16,7 @@ function refreshHeroImages({ root = path.join(__dirname, "..") } = {}) {
   const articlesDir = path.join(root, "content", "articles");
   const candidates = images.discoverImages({ root, kind: "hero" });
   const articles = lib.loadArticles(articlesDir).filter(article => article.data.published === true)
-    .sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)) || b.slug.localeCompare(a.slug));
+    .sort((a, b) => lib.compareNewestFirst({ date: a.data.date, slug: a.slug }, { date: b.data.date, slug: b.slug }));
   const prior = images.usageHistory({ root, articlesDir, kind: "hero" });
   const duplicateHashes = new Set(prior.filter((use, index) => use.hash && prior.findIndex(other => other.hash === use.hash) !== index).map(use => use.hash));
   const history = [], usedHashes = new Set();

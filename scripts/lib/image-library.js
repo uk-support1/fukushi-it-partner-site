@@ -125,7 +125,8 @@ function usageHistory({ root = path.join(__dirname, "..", ".."), articlesDir = l
         article: parsed.data.slug || filename.replace(/\.md$/i, ""), date: String(parsed.data.date || "") });
     } catch { /* Invalid unrelated Markdown must not stop a publication. */ }
   }
-  return entries.sort((a, b) => b.date.localeCompare(a.date) || b.article.localeCompare(a.article));
+  return entries.sort((a, b) => lib.compareNewestFirst(
+    { date: a.date, slug: a.article }, { date: b.date, slug: b.article }));
 }
 
 function sameImage(candidate, use) {
