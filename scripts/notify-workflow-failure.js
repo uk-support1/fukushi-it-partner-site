@@ -31,6 +31,16 @@ const WORKFLOWS = {
       "原因を直して main に push するか、Actions → Generate Blog → Run workflow（または Re-run failed jobs）で再実行できます。",
       "それまでの間、サイトの更新やブログの公開は止まったままになります。"
     ]
+  },
+  "Rating Month": {
+    label: "rating-month-failure",
+    kind: "評価の月の更新エラー",
+    what: "「直近15件すべて星5（◯月時点）」の月の自動更新",
+    next: [
+      "サイトの表示は前の月のままで、ほかの公開には影響しません。",
+      "ココナラに星5ではない評価が付いていないか確認してください。付いていれば、書き方の見直しが必要です。",
+      "星5のままなら、ココナラのページの作りが変わった可能性があります。Actions → Rating Month の記録を確認してください。"
+    ]
   }
 };
 const LABEL = WORKFLOWS["Daily Blog"].label; // 既存の呼び出し・テスト互換のため残す
