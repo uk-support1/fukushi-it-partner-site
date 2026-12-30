@@ -444,7 +444,7 @@ function buildBlogIndex(publishedArticles, root = ROOT, imagePositions = imageLi
   return publishedArticles
     .slice()
     .sort(function (a, b) {
-      return String(b.data.date).localeCompare(String(a.data.date));
+      return lib.compareNewestFirst({ date: a.data.date, slug: a.slug }, { date: b.data.date, slug: b.slug });
     })
     .map(function (a) {
       const image = a.data.image || null;
