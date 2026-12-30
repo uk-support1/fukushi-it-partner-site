@@ -1349,6 +1349,9 @@ a:hover > * > .h2-arrow-link {
 .w2-voice-face { grid-row: 1 / 3; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--v-face); color: #fff; font-size: 1.1rem; font-weight: 800; }
 .w2-voice-face svg { width: 24px; height: 24px; fill: #fff; }
 .w2-voice-name { font-size: 0.86rem; font-weight: 800; color: var(--green-900); overflow-wrap: anywhere; }
+.w2-voice-stars--list { width: 100%; order: -1; align-items: center; }
+.w2-voice-stars--list svg { width: 23px; height: 23px; stroke: none; }
+.w2-voice-stars--list b { margin-left: 6px; font-size: 1rem; line-height: 1; color: #b85a06; }
 .w2-voice-full .w2-voice-meta::before { content: "／"; margin-right: 4px; opacity: 0.6; }
 .w2-voice-src { margin-left: auto; font-weight: 700; color: #b85a06; background: #fff1cf; border-radius: 999px; padding: 1px 10px; }
 @media (max-width: 600px) {
