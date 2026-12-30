@@ -1,0 +1,63 @@
+name: Rating Month
+
+# 「直近15件すべて星5（◯年◯月時点）」の月を、毎月2日の朝に当月へ進める。
+# ココナラの公開ページで全件が星5か確かめてから書き換える。確かめられないときは書き換えず、Issueで知らせる。
+on:
+  schedule:
+    - cron: '23 18 1 * *' # 日本時間 毎月2日 3:23
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: 'trueにすると、評価を確かめるだけで、サイトは変えない'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  update-month:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check ratings only
+        if: inputs.check_only == true
+        run: node scripts/update-rating-month.js --check
+      - name: Check ratings and update the month
+        if: inputs.check_only != true
+        run: node scripts/update-rating-month.js
+      - name: Commit and publish
+        if: inputs.check_only != true
+        run: |
+          git add -- index.html homepage-plan.html profile.html llms.txt works.html
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit -m '評価の「時点」を当月にする'
+          git push origin HEAD:main
+          # ボットのpushでは公開が動かないため、公開のワークフローを呼ぶ
+          gh workflow run generate-blog.yml --ref main
+      - name: Open or update the failure issue
+        if: failure()
+        run: node scripts/notify-workflow-failure.js failure
+      - name: Close the failure issue if one is open
+        if: success()
+        run: node scripts/notify-workflow-failure.js recover
