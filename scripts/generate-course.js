@@ -162,7 +162,7 @@ function siteHeader(depth) {
     '        <li><a href="' + prefix + 'profile.html">プロフィール</a></li>\n' +
     '        <li><a href="' + prefix + 'contact.html">お問い合わせ</a></li>\n' +
     '        <li class="nav-cta-mobile">\n' +
-    '          <a href="' + prefix + 'contact.html#google-form-embed" class="btn btn-primary js-consult-link">無料相談はこちら</a>\n' +
+    '          <a href="' + prefix + 'homepage-check.html" class="btn btn-primary">ホームページを無料で診断する</a>\n' +
     "        </li>\n" +
     "      </ul>\n" +
     "    </nav>\n" +

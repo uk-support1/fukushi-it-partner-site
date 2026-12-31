@@ -299,7 +299,7 @@ function renderArticlePage(article, articlesBySlug, published, imagePositions = 
     '        <li><a href="../profile.html">プロフィール</a></li>\n' +
     '        <li><a href="../contact.html">お問い合わせ</a></li>\n' +
     '        <li class="nav-cta-mobile">\n' +
-    '          <a href="../contact.html#google-form-embed" class="btn btn-primary js-consult-link">無料相談はこちら</a>\n' +
+    '          <a href="../homepage-check.html" class="btn btn-primary">ホームページを無料で診断する</a>\n' +
     "        </li>\n" +
     "      </ul>\n" +
     "    </nav>\n" +
@@ -591,7 +591,7 @@ function buildBlogHtml(blogIndex) {
     '        <li><a href="profile.html">プロフィール</a></li>\n' +
     '        <li><a href="contact.html">お問い合わせ</a></li>\n' +
     '        <li class="nav-cta-mobile">\n' +
-    '          <a href="contact.html#google-form-embed" class="btn btn-primary js-consult-link">無料相談はこちら</a>\n' +
+    '          <a href="homepage-check.html" class="btn btn-primary">ホームページを無料で診断する</a>\n' +
     "        </li>\n" +
     "      </ul>\n" +
     "    </nav>\n" +
