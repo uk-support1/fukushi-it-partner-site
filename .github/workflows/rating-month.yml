@@ -4,7 +4,8 @@ name: Rating Month
 # ココナラの公開ページで全件が星5か確かめてから書き換える。確かめられないときは書き換えず、Issueで知らせる。
 on:
   schedule:
-    - cron: '23 18 1 * *' # 日本時間 毎月2日 3:23
+    # 日本時間 毎月2日 0:07。GitHubの定時起動は数時間遅れるので早めにする。3日 0:07 は予備（更新済みなら何もしない）
+    - cron: '7 15 1,2 * *'
   workflow_dispatch:
     inputs:
       check_only:
