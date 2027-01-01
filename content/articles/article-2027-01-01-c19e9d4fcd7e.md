@@ -56,7 +56,7 @@ inline_image_selection:
     - recruit
     - seo
   allowTechnology: true
-published: false
+published: true
 description: 福祉事業所のホームページを開くのが遅いと感じたときの原因と、無料の道具を使った調べ方、スマートフォンで撮った写真を軽くする簡単なお直し手順をわかりやすく解説します。
 slug: article-2027-01-01-c19e9d4fcd7e
 buhio:
